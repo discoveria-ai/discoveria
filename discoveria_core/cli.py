@@ -9,9 +9,11 @@ import os
 import pathlib
 import sys
 import time
+import urllib.error
+import urllib.request
 
 from .admission import AdmissionPolicy, WriteLevel
-from .canon import build_signed_batch, generate_keypair, key_from_seed, seal
+from .canon import build_signed_batch, generate_keypair, key_from_seed, seal, sign_http_request
 from .fidelity_gate import run_redefined_addition_negative_test
 from .http_server import (
     DEFAULT_MAX_CONCURRENT,
@@ -226,6 +228,79 @@ def cmd_negative_test(_args: argparse.Namespace) -> int:
     return 0 if report["all_passed"] else 1
 
 
+def _signed_ops_request(
+    api_url: str,
+    method: str,
+    path: str,
+    key_file: str,
+    payload: dict | None = None,
+    timeout: float = 10.0,
+) -> tuple[int, dict]:
+    seed_hex = load_or_create_fleet_seed(pathlib.Path(key_file))
+    sk, kid, _ = key_from_seed(seed_hex)
+    body = json.dumps(payload, ensure_ascii=False).encode("utf-8") if payload is not None else b""
+    hdrs = {"Accept": "application/json"}
+    if payload is not None:
+        hdrs["Content-Type"] = "application/json"
+    hdrs.update(sign_http_request(method, path, body, sk, kid))
+    base = api_url.rstrip("/")
+    req = urllib.request.Request(
+        base + path,
+        data=(body if payload is not None else None),
+        headers=hdrs,
+        method=method,
+    )
+    is_local = base.startswith(("http://127.0.0.1", "http://localhost", "http://[::1]"))
+    opener = (
+        urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        if is_local
+        else urllib.request.build_opener()
+    )
+    try:
+        with opener.open(req, timeout=timeout) as resp:
+            raw = resp.read()
+            return resp.status, (json.loads(raw) if raw else {})
+    except urllib.error.HTTPError as exc:
+        raw = exc.read()
+        try:
+            return exc.code, json.loads(raw) if raw else {"code": f"http_{exc.code}"}
+        except Exception:
+            return exc.code, {"code": f"http_{exc.code}"}
+
+
+def cmd_ops_level(args: argparse.Namespace) -> int:
+    t0 = time.perf_counter()
+    status, resp = _signed_ops_request(
+        args.api_url,
+        "POST",
+        "/v1/ops/write-level",
+        args.key_file,
+        {"level": args.level, "reason": args.reason},
+        timeout=args.timeout,
+    )
+    out = {
+        "ok": status == 200,
+        "status": status,
+        "elapsed_ms": round((time.perf_counter() - t0) * 1000, 1),
+        "response": resp,
+    }
+    print(json.dumps(out, ensure_ascii=False, indent=2))
+    return 0 if status == 200 else 1
+
+
+def cmd_ops_metrics(args: argparse.Namespace) -> int:
+    status, resp = _signed_ops_request(
+        args.api_url,
+        "GET",
+        "/v1/ops/metrics",
+        args.key_file,
+        None,
+        timeout=args.timeout,
+    )
+    print(json.dumps(resp, ensure_ascii=False, indent=2))
+    return 0 if status == 200 else 1
+
+
 def cmd_serve(args: argparse.Namespace) -> int:
     seed_hex = load_or_create_fleet_seed(pathlib.Path(args.key_file))
     sk, kid, _ = key_from_seed(seed_hex)
@@ -317,6 +392,20 @@ def main(argv: list[str] | None = None) -> int:
     p_srv.add_argument("--trust-proxy", action="store_true")
     p_srv.add_argument("--proxy-header", default="X-Forwarded-For", choices=["X-Forwarded-For", "CF-Connecting-IP"])
     p_srv.set_defaults(func=cmd_serve)
+
+    p_lvl = sub.add_parser("ops-level", help="Bascule l'interrupteur d'ecriture L0..L3 (cle fondatrice signee)")
+    p_lvl.add_argument("--api-url", required=True)
+    p_lvl.add_argument("--key-file", required=True)
+    p_lvl.add_argument("--level", required=True, choices=["L0", "L1", "L2", "L3"])
+    p_lvl.add_argument("--reason", default="operator_cli")
+    p_lvl.add_argument("--timeout", type=float, default=10.0)
+    p_lvl.set_defaults(func=cmd_ops_level)
+
+    p_met = sub.add_parser("ops-metrics", help="Lit le tableau de bord 12 chiffres (cle fondatrice signee)")
+    p_met.add_argument("--api-url", required=True)
+    p_met.add_argument("--key-file", required=True)
+    p_met.add_argument("--timeout", type=float, default=10.0)
+    p_met.set_defaults(func=cmd_ops_metrics)
 
     args = parser.parse_args(argv)
     return int(args.func(args))

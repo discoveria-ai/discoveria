@@ -35,11 +35,12 @@ jobs:
       - name: Run public negative test (redefined addition)
         run: python -m discoveria_core.cli negative-test
 
-      - name: Run conformance, backbone, and security suites
+      - name: Run conformance, backbone, security, and J4 ops/seeds suites
         run: |
           python tests/test_conformance.py
           python tests/test_backbone.py
           python tests/test_security_j2.py
+          python tests/test_j4_ops_and_seeds.py
 
       - name: Verify installed CLI entry points
         run: |
@@ -79,7 +80,7 @@ jobs:
           python -m pip install --no-deps -r requirements.pinned.txt
           python -m pip install --no-deps -e .
 
-      - name: Run full 285-assertion suite with canon/1 and sas_lean_v2 parity
+      - name: Run full cross-repo suite with canon/1, sas_lean_v2, J4 seeds, and dia-edge
         working-directory: discoveria-core
         env:
           MATH_RECEIPTS_DIR: ${{ github.workspace }}/math-receipts
@@ -88,3 +89,5 @@ jobs:
           python tests/test_conformance.py
           python tests/test_backbone.py
           python tests/test_security_j2.py
+          python tests/test_j4_ops_and_seeds.py
+          node --test edge/dia-edge/test/dia_edge.test.mjs

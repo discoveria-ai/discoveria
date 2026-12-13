@@ -28,7 +28,7 @@ SECURITY_HEADERS = {
     "Content-Security-Policy": "default-src 'none'",
 }
 
-VALID_POST_PREFIXES = ("/v1/batches", "/v1/impasses/check", "/v1/leases", "/v1/propositions/")
+VALID_POST_PREFIXES = ("/v1/batches", "/v1/impasses/check", "/v1/leases", "/v1/propositions/", "/v1/ops/")
 
 
 def _problem(status: int, code: str, detail: str = "", extra: dict[str, Any] | None = None) -> bytes:
@@ -572,9 +572,59 @@ def make_handler(
             is_resolve = path.startswith("/v1/propositions/") and path.endswith("/resolve")
             is_lease_claim = path == "/v1/leases"
             is_lease_prog = path.startswith("/v1/leases/") and path.endswith("/progress")
+            is_ops_level = path == "/v1/ops/write-level"
 
-            if not (is_batch or is_check or is_resolve or is_lease_claim or is_lease_prog):
+            if not (
+                is_batch
+                or is_check
+                or is_resolve
+                or is_lease_claim
+                or is_lease_prog
+                or is_ops_level
+            ):
                 self._send_problem(404, "not_found", close=True)
+                return
+
+            if is_ops_level:
+                if admission is None:
+                    self._send_problem(404, "ops_disabled")
+                    return
+                body = self._read_body(4096)
+                if body is None:
+                    return
+                key_id, auth_err = self._verify_signed_http(path, body)
+                if auth_err or not key_id:
+                    self._send_problem(
+                        403,
+                        "R-AUTH-REQUIRED",
+                        f"Signed founder request required ({auth_err}).",
+                    )
+                    return
+                if not admission.is_founder(key_id):
+                    self._send_problem(
+                        403,
+                        "R-FOUNDER-REQUIRED",
+                        "Founder key required to change write_level.",
+                    )
+                    return
+                try:
+                    payload = json.loads(body.decode("utf-8")) if body else {}
+                except Exception:
+                    self._send_problem(422, "invalid_json")
+                    return
+                if not isinstance(payload, dict):
+                    self._send_problem(422, "invalid_json")
+                    return
+                raw_level = payload.get("level")
+                raw_reason = payload.get("reason", "")
+                if not isinstance(raw_level, str) or raw_level not in ("L0", "L1", "L2", "L3"):
+                    self._send_problem(422, "invalid_write_level", "level must be one of L0, L1, L2, L3.")
+                    return
+                if not isinstance(raw_reason, str) or len(raw_reason) > 200:
+                    self._send_problem(422, "invalid_reason", "reason must be a string <= 200 chars.")
+                    return
+                rec = admission.set_write_level(raw_level, actor=key_id, reason=raw_reason)
+                self._send_json(200, rec)
                 return
 
             # Controle pre-corps (evite de lire 4 Mio quand L3 ou /64 bloque deja ; ferme la connexion pour zero desync)

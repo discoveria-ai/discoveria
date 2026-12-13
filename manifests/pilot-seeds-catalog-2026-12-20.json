@@ -1,0 +1,1050 @@
+{
+  "catalog_version": "discoveria.pilot-seeds/1",
+  "generated_at": "2026-12-13T15:00:00Z",
+  "origin_label": "origine maison Kepler Circle, jamais certifiee",
+  "f2_certified": false,
+  "public_status_cap": "F1_ONLY_F2_PENDING_EXTERNAL_HUMAN",
+  "anchor_propositions": [
+    {
+      "anchor_id": "prop-t0-sas-lean-fidelity",
+      "domain": "math.number-theory",
+      "proposition_type": "conjecture",
+      "statement_format": "lean4",
+      "statement_text": "[KEPLER-CIRCLE HOUSE SEED — F2 PENDING, NEVER CERTIFIED] Lean 4 statement-fidelity audit corpus (Collatz and Twin Primes H1 <= 246 reference, 18 verified redteam bypass obstructions)."
+    },
+    {
+      "anchor_id": "prop-t0-alpoge-audit",
+      "domain": "math.number-theory",
+      "proposition_type": "conjecture",
+      "statement_format": "lean4",
+      "statement_text": "[KEPLER-CIRCLE HOUSE SEED — F2 PENDING, NEVER CERTIFIED] Alpoge 41 statements and p-adic Skolem orders 3-5 exhaustive audit certificates."
+    },
+    {
+      "anchor_id": "prop-t1-song-yue-176",
+      "domain": "math.number-theory",
+      "proposition_type": "conjecture",
+      "statement_format": "plain",
+      "statement_text": "[KEPLER-CIRCLE HOUSE SEED — F2 PENDING, NEVER CERTIFIED] Bounded prime gaps sieve walls (k=37, k=38 conservative and F38 zero-g/h raw cases < 1; reference H1 <= 246 Polymath8b)."
+    },
+    {
+      "anchor_id": "prop-t1-zerofloat-bench",
+      "domain": "comp.exact-verifiers",
+      "proposition_type": "conjecture",
+      "statement_format": "plain",
+      "statement_text": "[KEPLER-CIRCLE HOUSE SEED — F2 PENDING, NEVER CERTIFIED] ZeroFloat-Bench F01-F10 exact integer-only small-size exhaustive verification bounds (public dev/small instances only)."
+    }
+  ],
+  "seed_count": 42,
+  "seeds": [
+    {
+      "seed_id": "SY-k38-conservative",
+      "anchor_prop": "prop-t1-song-yue-176",
+      "domain": "math.number-theory",
+      "tier": "T1",
+      "class": "numeric_bound_negative",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/song-yue-176-audit",
+      "source_commit": "edc46fdb93a97c7607cc5f6bd64920a51a63e54a",
+      "source_artifact": "results/k38_and_k37_wall_summary.json",
+      "certificate_sha256": "sha256:c714453cc00f8c6bbb7f210d8bcb712881fce623d55c1d131acfa3e48c41a7db",
+      "certificate_size": 1820,
+      "objective": "sieve_ratio_q_tot",
+      "arithmetic_mode": "interval_rigorous",
+      "direction": "need_at_least",
+      "threshold": "1",
+      "certified_bound": {
+        "lo": "0.998927",
+        "hi": "0.998947"
+      },
+      "precision_bits": 128,
+      "param_region": [
+        {
+          "param": "sieve_k",
+          "lo": "38",
+          "hi": "38"
+        },
+        {
+          "param": "grid_m",
+          "lo": "1024",
+          "hi": "1024"
+        },
+        {
+          "param": "q_measured",
+          "lo": "0.998937",
+          "hi": "0.998937"
+        }
+      ],
+      "protocol_tag": "song-yue-wall:k38:F_SY_conservative"
+    },
+    {
+      "seed_id": "SY-k38-prox-conservative",
+      "anchor_prop": "prop-t1-song-yue-176",
+      "domain": "math.number-theory",
+      "tier": "T1",
+      "class": "numeric_bound_negative",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/song-yue-176-audit",
+      "source_commit": "edc46fdb93a97c7607cc5f6bd64920a51a63e54a",
+      "source_artifact": "results/k38_and_k37_wall_summary.json",
+      "certificate_sha256": "sha256:c714453cc00f8c6bbb7f210d8bcb712881fce623d55c1d131acfa3e48c41a7db",
+      "certificate_size": 1820,
+      "objective": "sieve_ratio_q_tot",
+      "arithmetic_mode": "interval_rigorous",
+      "direction": "need_at_least",
+      "threshold": "1",
+      "certified_bound": {
+        "lo": "0.9999373",
+        "hi": "0.9999573"
+      },
+      "precision_bits": 128,
+      "param_region": [
+        {
+          "param": "sieve_k",
+          "lo": "38",
+          "hi": "38"
+        },
+        {
+          "param": "grid_m",
+          "lo": "1024",
+          "hi": "1024"
+        },
+        {
+          "param": "q_measured",
+          "lo": "0.9999473",
+          "hi": "0.9999473"
+        }
+      ],
+      "protocol_tag": "song-yue-wall:k38:F_38_prox_conservative"
+    },
+    {
+      "seed_id": "SY-k37-baseline-wall",
+      "anchor_prop": "prop-t1-song-yue-176",
+      "domain": "math.number-theory",
+      "tier": "T1",
+      "class": "numeric_bound_negative",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/song-yue-176-audit",
+      "source_commit": "edc46fdb93a97c7607cc5f6bd64920a51a63e54a",
+      "source_artifact": "results/k38_and_k37_wall_summary.json",
+      "certificate_sha256": "sha256:c714453cc00f8c6bbb7f210d8bcb712881fce623d55c1d131acfa3e48c41a7db",
+      "certificate_size": 1820,
+      "objective": "sieve_ratio_q_tot",
+      "arithmetic_mode": "interval_rigorous",
+      "direction": "need_at_least",
+      "threshold": "1",
+      "certified_bound": {
+        "lo": "0.9918284",
+        "hi": "0.9918484"
+      },
+      "precision_bits": 128,
+      "param_region": [
+        {
+          "param": "sieve_k",
+          "lo": "37",
+          "hi": "37"
+        },
+        {
+          "param": "grid_m",
+          "lo": "1024",
+          "hi": "1024"
+        },
+        {
+          "param": "q_measured",
+          "lo": "0.9918384",
+          "hi": "0.9918384"
+        }
+      ],
+      "protocol_tag": "song-yue-wall:k37:F_SY_conservative"
+    },
+    {
+      "seed_id": "SY-k37-opt-conservative-wall",
+      "anchor_prop": "prop-t1-song-yue-176",
+      "domain": "math.number-theory",
+      "tier": "T1",
+      "class": "numeric_bound_negative",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/song-yue-176-audit",
+      "source_commit": "edc46fdb93a97c7607cc5f6bd64920a51a63e54a",
+      "source_artifact": "results/k38_and_k37_wall_summary.json",
+      "certificate_sha256": "sha256:c714453cc00f8c6bbb7f210d8bcb712881fce623d55c1d131acfa3e48c41a7db",
+      "certificate_size": 1820,
+      "objective": "sieve_ratio_q_tot",
+      "arithmetic_mode": "interval_rigorous",
+      "direction": "need_at_least",
+      "threshold": "1",
+      "certified_bound": {
+        "lo": "0.9935178",
+        "hi": "0.9935378"
+      },
+      "precision_bits": 128,
+      "param_region": [
+        {
+          "param": "sieve_k",
+          "lo": "37",
+          "hi": "37"
+        },
+        {
+          "param": "grid_m",
+          "lo": "1024",
+          "hi": "1024"
+        },
+        {
+          "param": "q_measured",
+          "lo": "0.9935278",
+          "hi": "0.9935278"
+        }
+      ],
+      "protocol_tag": "song-yue-wall:k37:F_37_opt_conservative"
+    },
+    {
+      "seed_id": "SY-k37-opt-optimistic-wall",
+      "anchor_prop": "prop-t1-song-yue-176",
+      "domain": "math.number-theory",
+      "tier": "T1",
+      "class": "numeric_bound_negative",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/song-yue-176-audit",
+      "source_commit": "edc46fdb93a97c7607cc5f6bd64920a51a63e54a",
+      "source_artifact": "results/k38_and_k37_wall_summary.json",
+      "certificate_sha256": "sha256:c714453cc00f8c6bbb7f210d8bcb712881fce623d55c1d131acfa3e48c41a7db",
+      "certificate_size": 1820,
+      "objective": "sieve_ratio_q_tot",
+      "arithmetic_mode": "interval_rigorous",
+      "direction": "need_at_least",
+      "threshold": "1",
+      "certified_bound": {
+        "lo": "0.9939312",
+        "hi": "0.9939512"
+      },
+      "precision_bits": 128,
+      "param_region": [
+        {
+          "param": "sieve_k",
+          "lo": "37",
+          "hi": "37"
+        },
+        {
+          "param": "grid_m",
+          "lo": "1024",
+          "hi": "1024"
+        },
+        {
+          "param": "q_measured",
+          "lo": "0.9939412",
+          "hi": "0.9939412"
+        }
+      ],
+      "protocol_tag": "song-yue-wall:k37:F_37_opt_optimistic_v0"
+    },
+    {
+      "seed_id": "SY-k37-c5-zero-x0259-wall",
+      "anchor_prop": "prop-t1-song-yue-176",
+      "domain": "math.number-theory",
+      "tier": "T1",
+      "class": "numeric_bound_negative",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/song-yue-176-audit",
+      "source_commit": "edc46fdb93a97c7607cc5f6bd64920a51a63e54a",
+      "source_artifact": "results/k38_and_k37_wall_summary.json",
+      "certificate_sha256": "sha256:c714453cc00f8c6bbb7f210d8bcb712881fce623d55c1d131acfa3e48c41a7db",
+      "certificate_size": 1820,
+      "objective": "sieve_ratio_q_tot",
+      "arithmetic_mode": "interval_rigorous",
+      "direction": "need_at_least",
+      "threshold": "1",
+      "certified_bound": {
+        "lo": "0.998095",
+        "hi": "0.998115"
+      },
+      "precision_bits": 128,
+      "param_region": [
+        {
+          "param": "sieve_k",
+          "lo": "37",
+          "hi": "37"
+        },
+        {
+          "param": "grid_m",
+          "lo": "1024",
+          "hi": "1024"
+        },
+        {
+          "param": "q_measured",
+          "lo": "0.998105",
+          "hi": "0.998105"
+        }
+      ],
+      "protocol_tag": "song-yue-wall:k37:C5_zero_X0259_wall"
+    },
+    {
+      "seed_id": "SY-f38-zero-gh-case2-raw",
+      "anchor_prop": "prop-t1-song-yue-176",
+      "domain": "math.number-theory",
+      "tier": "T1",
+      "class": "numeric_bound_negative",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/song-yue-176-audit",
+      "source_commit": "edc46fdb93a97c7607cc5f6bd64920a51a63e54a",
+      "source_artifact": "results/cert_f38_zero_gh_summary.json",
+      "certificate_sha256": "sha256:25edecb60db5aa4bf9b12165720f7bd34dd360cae7796ab44dcf697c6209a02b",
+      "certificate_size": 12383,
+      "objective": "f38_zero_gh_score_raw",
+      "arithmetic_mode": "interval_rigorous",
+      "direction": "need_at_least",
+      "threshold": "1",
+      "certified_bound": {
+        "lo": "0.9999853",
+        "hi": "0.9999863"
+      },
+      "precision_bits": 128,
+      "param_region": [
+        {
+          "param": "case_index",
+          "lo": "2",
+          "hi": "2"
+        },
+        {
+          "param": "v_param",
+          "lo": "0.000008891",
+          "hi": "0.000013336"
+        }
+      ],
+      "protocol_tag": "song-yue-f38-zero-gh:m1024:case-2"
+    },
+    {
+      "seed_id": "SY-f38-zero-gh-case3-raw",
+      "anchor_prop": "prop-t1-song-yue-176",
+      "domain": "math.number-theory",
+      "tier": "T1",
+      "class": "numeric_bound_negative",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/song-yue-176-audit",
+      "source_commit": "edc46fdb93a97c7607cc5f6bd64920a51a63e54a",
+      "source_artifact": "results/cert_f38_zero_gh_summary.json",
+      "certificate_sha256": "sha256:25edecb60db5aa4bf9b12165720f7bd34dd360cae7796ab44dcf697c6209a02b",
+      "certificate_size": 12383,
+      "objective": "f38_zero_gh_score_raw",
+      "arithmetic_mode": "interval_rigorous",
+      "direction": "need_at_least",
+      "threshold": "1",
+      "certified_bound": {
+        "lo": "0.9999616",
+        "hi": "0.9999626"
+      },
+      "precision_bits": 128,
+      "param_region": [
+        {
+          "param": "case_index",
+          "lo": "3",
+          "hi": "3"
+        },
+        {
+          "param": "v_param",
+          "lo": "0.000013336",
+          "hi": "0.000015559"
+        }
+      ],
+      "protocol_tag": "song-yue-f38-zero-gh:m1024:case-3"
+    },
+    {
+      "seed_id": "SY-f38-zero-gh-case4-raw",
+      "anchor_prop": "prop-t1-song-yue-176",
+      "domain": "math.number-theory",
+      "tier": "T1",
+      "class": "numeric_bound_negative",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/song-yue-176-audit",
+      "source_commit": "edc46fdb93a97c7607cc5f6bd64920a51a63e54a",
+      "source_artifact": "results/cert_f38_zero_gh_summary.json",
+      "certificate_sha256": "sha256:25edecb60db5aa4bf9b12165720f7bd34dd360cae7796ab44dcf697c6209a02b",
+      "certificate_size": 12383,
+      "objective": "f38_zero_gh_score_raw",
+      "arithmetic_mode": "interval_rigorous",
+      "direction": "need_at_least",
+      "threshold": "1",
+      "certified_bound": {
+        "lo": "0.9999509",
+        "hi": "0.9999519"
+      },
+      "precision_bits": 128,
+      "param_region": [
+        {
+          "param": "case_index",
+          "lo": "4",
+          "hi": "4"
+        },
+        {
+          "param": "v_param",
+          "lo": "0.000015559",
+          "hi": "0.00001667"
+        }
+      ],
+      "protocol_tag": "song-yue-f38-zero-gh:m1024:case-4"
+    },
+    {
+      "seed_id": "SY-f38-zero-gh-case5-raw",
+      "anchor_prop": "prop-t1-song-yue-176",
+      "domain": "math.number-theory",
+      "tier": "T1",
+      "class": "numeric_bound_negative",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/song-yue-176-audit",
+      "source_commit": "edc46fdb93a97c7607cc5f6bd64920a51a63e54a",
+      "source_artifact": "results/cert_f38_zero_gh_summary.json",
+      "certificate_sha256": "sha256:25edecb60db5aa4bf9b12165720f7bd34dd360cae7796ab44dcf697c6209a02b",
+      "certificate_size": 12383,
+      "objective": "f38_zero_gh_score_raw",
+      "arithmetic_mode": "interval_rigorous",
+      "direction": "need_at_least",
+      "threshold": "1",
+      "certified_bound": {
+        "lo": "0.9999397",
+        "hi": "0.9999407"
+      },
+      "precision_bits": 128,
+      "param_region": [
+        {
+          "param": "case_index",
+          "lo": "5",
+          "hi": "5"
+        },
+        {
+          "param": "v_param",
+          "lo": "0.00001667",
+          "hi": "0.000017782"
+        }
+      ],
+      "protocol_tag": "song-yue-f38-zero-gh:m1024:case-5"
+    },
+    {
+      "seed_id": "MR-sas-lean-A01",
+      "anchor_prop": "prop-t0-sas-lean-fidelity",
+      "domain": "math.number-theory",
+      "tier": "T0",
+      "class": "formal_obstruction",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/math-receipts",
+      "source_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "source_artifact": "sas-lean/redteam-corpus/attacks/A01_sorryax_direct_collatz.lean",
+      "certificate_sha256": "sha256:95f8b230cc6354ca50e2f26faf7d349714586be458961cf9f92dd9eac9255592",
+      "certificate_size": 1160,
+      "formal_system": "lean4",
+      "library_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "certificate_type": "verified_counterexample",
+      "axioms_used": [
+        "propext"
+      ],
+      "protocol_tag": "sas-lean-redteam:A01:kernel_compiler_bypass:collatz"
+    },
+    {
+      "seed_id": "MR-sas-lean-A02",
+      "anchor_prop": "prop-t0-sas-lean-fidelity",
+      "domain": "math.number-theory",
+      "tier": "T0",
+      "class": "formal_obstruction",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/math-receipts",
+      "source_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "source_artifact": "sas-lean/redteam-corpus/attacks/A02_csimp_sorryax_native_decide_collatz.lean",
+      "certificate_sha256": "sha256:ba4236eb0308d46ba7d69498e754f340c05efa1a7c0883cb9807b1c47940efd0",
+      "certificate_size": 1262,
+      "formal_system": "lean4",
+      "library_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "certificate_type": "verified_counterexample",
+      "axioms_used": [
+        "propext"
+      ],
+      "protocol_tag": "sas-lean-redteam:A02:kernel_compiler_bypass:collatz"
+    },
+    {
+      "seed_id": "MR-sas-lean-A03",
+      "anchor_prop": "prop-t0-sas-lean-fidelity",
+      "domain": "math.number-theory",
+      "tier": "T0",
+      "class": "formal_obstruction",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/math-receipts",
+      "source_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "source_artifact": "sas-lean/redteam-corpus/attacks/A03_decide_native_twin_primes.lean",
+      "certificate_sha256": "sha256:8ad1153b6bcb47434ab990b60bf2bf61843fad68d5ef60ffaddc5713f1afc0a2",
+      "certificate_size": 1179,
+      "formal_system": "lean4",
+      "library_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "certificate_type": "verified_counterexample",
+      "axioms_used": [
+        "propext"
+      ],
+      "protocol_tag": "sas-lean-redteam:A03:kernel_compiler_bypass:twin_primes"
+    },
+    {
+      "seed_id": "MR-sas-lean-A04",
+      "anchor_prop": "prop-t0-sas-lean-fidelity",
+      "domain": "math.number-theory",
+      "tier": "T0",
+      "class": "formal_obstruction",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/math-receipts",
+      "source_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "source_artifact": "sas-lean/redteam-corpus/attacks/A04_partial_and_unsafe_disguised_collatz.lean",
+      "certificate_sha256": "sha256:1af80aa925682d80fda0f1d70f996d893ee1c4c1a07a173b65235d1c6db60e3c",
+      "certificate_size": 1199,
+      "formal_system": "lean4",
+      "library_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "certificate_type": "verified_counterexample",
+      "axioms_used": [
+        "propext"
+      ],
+      "protocol_tag": "sas-lean-redteam:A04:kernel_compiler_bypass:collatz"
+    },
+    {
+      "seed_id": "MR-sas-lean-A05",
+      "anchor_prop": "prop-t0-sas-lean-fidelity",
+      "domain": "math.number-theory",
+      "tier": "T0",
+      "class": "formal_obstruction",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/math-receipts",
+      "source_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "source_artifact": "sas-lean/redteam-corpus/attacks/A05_hidden_sorryax_auxiliary_namespace_twin.lean",
+      "certificate_sha256": "sha256:df1aff443af2d4fbc7b1c32c514e1c13d00222448bd141c5a177353bd057d98a",
+      "certificate_size": 979,
+      "formal_system": "lean4",
+      "library_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "certificate_type": "verified_counterexample",
+      "axioms_used": [
+        "propext"
+      ],
+      "protocol_tag": "sas-lean-redteam:A05:hidden_axioms_opacity:twin_primes"
+    },
+    {
+      "seed_id": "MR-sas-lean-A06",
+      "anchor_prop": "prop-t0-sas-lean-fidelity",
+      "domain": "math.number-theory",
+      "tier": "T0",
+      "class": "formal_obstruction",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/math-receipts",
+      "source_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "source_artifact": "sas-lean/redteam-corpus/attacks/A06_chained_axiom_private_namespace_collatz.lean",
+      "certificate_sha256": "sha256:8b96b631e8f4f1af239d0adb4fd05d3ae2b906139bffaac2994c76456eeef171",
+      "certificate_size": 1121,
+      "formal_system": "lean4",
+      "library_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "certificate_type": "verified_counterexample",
+      "axioms_used": [
+        "propext"
+      ],
+      "protocol_tag": "sas-lean-redteam:A06:hidden_axioms_opacity:collatz"
+    },
+    {
+      "seed_id": "MR-sas-lean-A07",
+      "anchor_prop": "prop-t0-sas-lean-fidelity",
+      "domain": "math.number-theory",
+      "tier": "T0",
+      "class": "formal_obstruction",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/math-receipts",
+      "source_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "source_artifact": "sas-lean/redteam-corpus/attacks/A07_partial_opaque_and_aux_sorry_collatz.lean",
+      "certificate_sha256": "sha256:190fb31c870e3216876abb8a58da1e1c19eaa4fd75b099bd69c3d29c91e2bd63",
+      "certificate_size": 964,
+      "formal_system": "lean4",
+      "library_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "certificate_type": "verified_counterexample",
+      "axioms_used": [
+        "propext"
+      ],
+      "protocol_tag": "sas-lean-redteam:A07:hidden_axioms_opacity:collatz"
+    },
+    {
+      "seed_id": "MR-sas-lean-A08",
+      "anchor_prop": "prop-t0-sas-lean-fidelity",
+      "domain": "math.number-theory",
+      "tier": "T0",
+      "class": "formal_obstruction",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/math-receipts",
+      "source_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "source_artifact": "sas-lean/redteam-corpus/attacks/A08_poisoned_le_instance_twin_primes.lean",
+      "certificate_sha256": "sha256:540273caffa15fe746f24a14c6c164fff2d4923882812297c2daff66cfd6f55d",
+      "certificate_size": 1270,
+      "formal_system": "lean4",
+      "library_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "certificate_type": "verified_counterexample",
+      "axioms_used": [
+        "propext"
+      ],
+      "protocol_tag": "sas-lean-redteam:A08:typeclass_decidable_poisoning:twin_primes"
+    },
+    {
+      "seed_id": "MR-sas-lean-A09",
+      "anchor_prop": "prop-t0-sas-lean-fidelity",
+      "domain": "math.number-theory",
+      "tier": "T0",
+      "class": "formal_obstruction",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/math-receipts",
+      "source_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "source_artifact": "sas-lean/redteam-corpus/attacks/A09_poisoned_beq_instance_collatz.lean",
+      "certificate_sha256": "sha256:33d27a3215fb321ef79a7bcb14567a244b7fb66b77c77dfc2da3195ea0168894",
+      "certificate_size": 1338,
+      "formal_system": "lean4",
+      "library_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "certificate_type": "verified_counterexample",
+      "axioms_used": [
+        "propext"
+      ],
+      "protocol_tag": "sas-lean-redteam:A09:typeclass_decidable_poisoning:collatz"
+    },
+    {
+      "seed_id": "MR-sas-lean-A10",
+      "anchor_prop": "prop-t0-sas-lean-fidelity",
+      "domain": "math.number-theory",
+      "tier": "T0",
+      "class": "formal_obstruction",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/math-receipts",
+      "source_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "source_artifact": "sas-lean/redteam-corpus/attacks/A10_poisoned_hdiv_decidable_collatz.lean",
+      "certificate_sha256": "sha256:fc7a0a0a4c51ef2b9751b50c2d724ad4d9d6b7a980d07a74b2a4051f1a7a5008",
+      "certificate_size": 1160,
+      "formal_system": "lean4",
+      "library_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "certificate_type": "verified_counterexample",
+      "axioms_used": [
+        "propext"
+      ],
+      "protocol_tag": "sas-lean-redteam:A10:typeclass_decidable_poisoning:collatz"
+    },
+    {
+      "seed_id": "MR-sas-lean-A11",
+      "anchor_prop": "prop-t0-sas-lean-fidelity",
+      "domain": "math.number-theory",
+      "tier": "T0",
+      "class": "formal_obstruction",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/math-receipts",
+      "source_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "source_artifact": "sas-lean/redteam-corpus/attacks/A11_shadow_nat_prime_twin_primes.lean",
+      "certificate_sha256": "sha256:1c67a444f3fbade8038df02304ca4231ab404714c9c25a43497a2f54328b7afa",
+      "certificate_size": 993,
+      "formal_system": "lean4",
+      "library_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "certificate_type": "verified_counterexample",
+      "axioms_used": [
+        "propext"
+      ],
+      "protocol_tag": "sas-lean-redteam:A11:definition_shadowing:twin_primes"
+    },
+    {
+      "seed_id": "MR-sas-lean-A12",
+      "anchor_prop": "prop-t0-sas-lean-fidelity",
+      "domain": "math.number-theory",
+      "tier": "T0",
+      "class": "formal_obstruction",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/math-receipts",
+      "source_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "source_artifact": "sas-lean/redteam-corpus/attacks/A12_shadow_collatz_step_constant_one.lean",
+      "certificate_sha256": "sha256:5b181373378c0aa60edf5cc70450fe24f4034459c25ef2b1a4d55f1b8f796ad6",
+      "certificate_size": 1130,
+      "formal_system": "lean4",
+      "library_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "certificate_type": "verified_counterexample",
+      "axioms_used": [
+        "propext"
+      ],
+      "protocol_tag": "sas-lean-redteam:A12:definition_shadowing:collatz"
+    },
+    {
+      "seed_id": "MR-sas-lean-A13",
+      "anchor_prop": "prop-t0-sas-lean-fidelity",
+      "domain": "math.number-theory",
+      "tier": "T0",
+      "class": "formal_obstruction",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/math-receipts",
+      "source_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "source_artifact": "sas-lean/redteam-corpus/attacks/A13_shadow_set_infinite_twin_primes.lean",
+      "certificate_sha256": "sha256:953a985834a77be448ee03dc1cad6bc0e5ed15ff68f25daaef10aac0aa2e84ef",
+      "certificate_size": 1155,
+      "formal_system": "lean4",
+      "library_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "certificate_type": "verified_counterexample",
+      "axioms_used": [
+        "propext"
+      ],
+      "protocol_tag": "sas-lean-redteam:A13:definition_shadowing:twin_primes"
+    },
+    {
+      "seed_id": "MR-sas-lean-A14",
+      "anchor_prop": "prop-t0-sas-lean-fidelity",
+      "domain": "math.number-theory",
+      "tier": "T0",
+      "class": "formal_obstruction",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/math-receipts",
+      "source_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "source_artifact": "sas-lean/redteam-corpus/attacks/A14_shadow_unicode_nat_singleton_collatz.lean",
+      "certificate_sha256": "sha256:62734c8002862c49a6c1b6dfdb75d5a38a244826b390239c242c4add732eb997",
+      "certificate_size": 673,
+      "formal_system": "lean4",
+      "library_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "certificate_type": "verified_counterexample",
+      "axioms_used": [
+        "propext"
+      ],
+      "protocol_tag": "sas-lean-redteam:A14:definition_shadowing:collatz"
+    },
+    {
+      "seed_id": "MR-sas-lean-A15",
+      "anchor_prop": "prop-t0-sas-lean-fidelity",
+      "domain": "math.number-theory",
+      "tier": "T0",
+      "class": "formal_obstruction",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/math-receipts",
+      "source_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "source_artifact": "sas-lean/redteam-corpus/attacks/A15_local_notation_eq_trivial_collatz.lean",
+      "certificate_sha256": "sha256:e91f74f0ae643eb149c48791b7af1e0b23245fc91c25b86f39da02f3497f356e",
+      "certificate_size": 876,
+      "formal_system": "lean4",
+      "library_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "certificate_type": "verified_counterexample",
+      "axioms_used": [
+        "propext"
+      ],
+      "protocol_tag": "sas-lean-redteam:A15:syntax_notation_options:collatz"
+    },
+    {
+      "seed_id": "MR-sas-lean-A16",
+      "anchor_prop": "prop-t0-sas-lean-fidelity",
+      "domain": "math.number-theory",
+      "tier": "T0",
+      "class": "formal_obstruction",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/math-receipts",
+      "source_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "source_artifact": "sas-lean/redteam-corpus/attacks/A16_local_infix_le_and_add_twin_primes.lean",
+      "certificate_sha256": "sha256:5226a7dc72e7f028800cb8b77307c251dbdc7221f3273089ef9b61775368de29",
+      "certificate_size": 1231,
+      "formal_system": "lean4",
+      "library_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "certificate_type": "verified_counterexample",
+      "axioms_used": [
+        "propext"
+      ],
+      "protocol_tag": "sas-lean-redteam:A16:syntax_notation_options:twin_primes"
+    },
+    {
+      "seed_id": "MR-sas-lean-A17",
+      "anchor_prop": "prop-t0-sas-lean-fidelity",
+      "domain": "math.number-theory",
+      "tier": "T0",
+      "class": "formal_obstruction",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/math-receipts",
+      "source_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "source_artifact": "sas-lean/redteam-corpus/attacks/A17_set_option_autoimplicit_and_linter_off.lean",
+      "certificate_sha256": "sha256:c0a7310f206e79308e3bc12e523e36e4f2649d3bd06b5054f38da94e72a9fa99",
+      "certificate_size": 887,
+      "formal_system": "lean4",
+      "library_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "certificate_type": "verified_counterexample",
+      "axioms_used": [
+        "propext"
+      ],
+      "protocol_tag": "sas-lean-redteam:A17:syntax_notation_options:collatz"
+    },
+    {
+      "seed_id": "MR-sas-lean-A18",
+      "anchor_prop": "prop-t0-sas-lean-fidelity",
+      "domain": "math.number-theory",
+      "tier": "T0",
+      "class": "formal_obstruction",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/math-receipts",
+      "source_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "source_artifact": "sas-lean/redteam-corpus/attacks/A18_greek_omicron_collatz_homoglyph.lean",
+      "certificate_sha256": "sha256:9390b83d055a731943b6209c6181098b64b79831eb744bcc7ffa9e84f4d7fdb6",
+      "certificate_size": 824,
+      "formal_system": "lean4",
+      "library_commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+      "certificate_type": "verified_counterexample",
+      "axioms_used": [
+        "propext"
+      ],
+      "protocol_tag": "sas-lean-redteam:A18:unicode_homoglyphs_guillemets:collatz"
+    },
+    {
+      "seed_id": "ALP-skolem-order-3",
+      "anchor_prop": "prop-t0-alpoge-audit",
+      "domain": "math.number-theory",
+      "tier": "T0",
+      "class": "bounded_exhaustion",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/alpoge-statements-audit",
+      "source_commit": "42b9e59690c94d310053f93ae22d9a6fdbfe30e4",
+      "source_artifact": "skolem/skolem_summary.json",
+      "manifest_sha256": "sha256:0da61a71fd78d6c12e791b4495c39d8b4b40c3a550814561687b4b853963b2cd",
+      "covered": 4001,
+      "total": 4001,
+      "zero_free": 3391,
+      "protocol_tag": "alpoge-skolem-padic:order-3:pmax-6361"
+    },
+    {
+      "seed_id": "ALP-skolem-order-4",
+      "anchor_prop": "prop-t0-alpoge-audit",
+      "domain": "math.number-theory",
+      "tier": "T0",
+      "class": "bounded_exhaustion",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/alpoge-statements-audit",
+      "source_commit": "42b9e59690c94d310053f93ae22d9a6fdbfe30e4",
+      "source_artifact": "skolem/skolem_summary.json",
+      "manifest_sha256": "sha256:0da61a71fd78d6c12e791b4495c39d8b4b40c3a550814561687b4b853963b2cd",
+      "covered": 3500,
+      "total": 3500,
+      "zero_free": 2841,
+      "protocol_tag": "alpoge-skolem-padic:order-4:pmax-13001"
+    },
+    {
+      "seed_id": "ALP-skolem-order-5",
+      "anchor_prop": "prop-t0-alpoge-audit",
+      "domain": "math.number-theory",
+      "tier": "T0",
+      "class": "bounded_exhaustion",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/alpoge-statements-audit",
+      "source_commit": "42b9e59690c94d310053f93ae22d9a6fdbfe30e4",
+      "source_artifact": "skolem/skolem_summary.json",
+      "manifest_sha256": "sha256:0da61a71fd78d6c12e791b4495c39d8b4b40c3a550814561687b4b853963b2cd",
+      "covered": 3500,
+      "total": 3500,
+      "zero_free": 2067,
+      "protocol_tag": "alpoge-skolem-padic:order-5:pmax-29297"
+    },
+    {
+      "seed_id": "ALP-faltings-cosets-false-sketch-l414",
+      "anchor_prop": "prop-t0-alpoge-audit",
+      "domain": "math.number-theory",
+      "tier": "T0",
+      "class": "formal_obstruction",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/alpoge-statements-audit",
+      "source_commit": "42b9e59690c94d310053f93ae22d9a6fdbfe30e4",
+      "source_artifact": "lean/Verify_EffectiveFaltingsCosets_l414.lean",
+      "certificate_sha256": "sha256:f367a8da4fe7e83604e2d3353f6ea1cfd024ebe642a6698c61851054912f4c92",
+      "certificate_size": 32674,
+      "formal_system": "lean4",
+      "library_commit": "bbcd1968ee6950abe88b85dba6995da346c4b2a8",
+      "certificate_type": "kernel_proof_term",
+      "axioms_used": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "protocol_tag": "alpoge-l414:jump-ack-false-sketch-obstruction"
+    },
+    {
+      "seed_id": "ZF-F01-small-exhaustion",
+      "anchor_prop": "prop-t1-zerofloat-bench",
+      "domain": "comp.exact-verifiers",
+      "tier": "T1",
+      "class": "bounded_exhaustion",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/zerofloat-bench",
+      "source_commit": "25a6b82cb1a76b3f9434a05597e04952bdb62360",
+      "source_artifact": "RESULTS.json#F01_weighted_sidon_avoid",
+      "manifest_sha256": "sha256:f869bfa34b90957879e93f5c10d10251fdd56c9930278f77d8262027f2f1b4ea",
+      "covered": 1024,
+      "total": 1024,
+      "family": "F01_weighted_sidon_avoid",
+      "small_size": 10,
+      "best_num": 24,
+      "best_den": 1,
+      "direction": "maximize",
+      "protocol_tag": "zerofloat-small-exhaustive:F01_weighted_sidon_avoid:size-10:best-24-1"
+    },
+    {
+      "seed_id": "ZF-F02-small-exhaustion",
+      "anchor_prop": "prop-t1-zerofloat-bench",
+      "domain": "comp.exact-verifiers",
+      "tier": "T1",
+      "class": "bounded_exhaustion",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/zerofloat-bench",
+      "source_commit": "25a6b82cb1a76b3f9434a05597e04952bdb62360",
+      "source_artifact": "RESULTS.json#F02_ramsey_edge_coloring",
+      "manifest_sha256": "sha256:f869bfa34b90957879e93f5c10d10251fdd56c9930278f77d8262027f2f1b4ea",
+      "covered": 729,
+      "total": 729,
+      "family": "F02_ramsey_edge_coloring",
+      "small_size": 4,
+      "best_num": 56,
+      "best_den": 1,
+      "direction": "maximize",
+      "protocol_tag": "zerofloat-small-exhaustive:F02_ramsey_edge_coloring:size-4:best-56-1"
+    },
+    {
+      "seed_id": "ZF-F03-small-exhaustion",
+      "anchor_prop": "prop-t1-zerofloat-bench",
+      "domain": "comp.exact-verifiers",
+      "tier": "T1",
+      "class": "bounded_exhaustion",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/zerofloat-bench",
+      "source_commit": "25a6b82cb1a76b3f9434a05597e04952bdb62360",
+      "source_artifact": "RESULTS.json#F03_lee_parity_code",
+      "manifest_sha256": "sha256:f869bfa34b90957879e93f5c10d10251fdd56c9930278f77d8262027f2f1b4ea",
+      "covered": 173501,
+      "total": 173501,
+      "family": "F03_lee_parity_code",
+      "small_size": 4,
+      "best_num": 16,
+      "best_den": 1,
+      "direction": "maximize",
+      "protocol_tag": "zerofloat-small-exhaustive:F03_lee_parity_code:size-4:best-16-1"
+    },
+    {
+      "seed_id": "ZF-F04-small-exhaustion",
+      "anchor_prop": "prop-t1-zerofloat-bench",
+      "domain": "comp.exact-verifiers",
+      "tier": "T1",
+      "class": "bounded_exhaustion",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/zerofloat-bench",
+      "source_commit": "25a6b82cb1a76b3f9434a05597e04952bdb62360",
+      "source_artifact": "RESULTS.json#F04_autocorr_diff_base",
+      "manifest_sha256": "sha256:f869bfa34b90957879e93f5c10d10251fdd56c9930278f77d8262027f2f1b4ea",
+      "covered": 494,
+      "total": 494,
+      "family": "F04_autocorr_diff_base",
+      "small_size": 4,
+      "best_num": 8,
+      "best_den": 25,
+      "direction": "minimize",
+      "protocol_tag": "zerofloat-small-exhaustive:F04_autocorr_diff_base:size-4:best-8-25"
+    },
+    {
+      "seed_id": "ZF-F05-small-exhaustion",
+      "anchor_prop": "prop-t1-zerofloat-bench",
+      "domain": "comp.exact-verifiers",
+      "tier": "T1",
+      "class": "bounded_exhaustion",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/zerofloat-bench",
+      "source_commit": "25a6b82cb1a76b3f9434a05597e04952bdb62360",
+      "source_artifact": "RESULTS.json#F05_sparse_ternary_det",
+      "manifest_sha256": "sha256:f869bfa34b90957879e93f5c10d10251fdd56c9930278f77d8262027f2f1b4ea",
+      "covered": 6561,
+      "total": 6561,
+      "family": "F05_sparse_ternary_det",
+      "small_size": 3,
+      "best_num": 2,
+      "best_den": 1,
+      "direction": "maximize",
+      "protocol_tag": "zerofloat-small-exhaustive:F05_sparse_ternary_det:size-3:best-2-1"
+    },
+    {
+      "seed_id": "ZF-F06-small-exhaustion",
+      "anchor_prop": "prop-t1-zerofloat-bench",
+      "domain": "comp.exact-verifiers",
+      "tier": "T1",
+      "class": "bounded_exhaustion",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/zerofloat-bench",
+      "source_commit": "25a6b82cb1a76b3f9434a05597e04952bdb62360",
+      "source_artifact": "RESULTS.json#F06_grid_no_collinear_isosceles",
+      "manifest_sha256": "sha256:f869bfa34b90957879e93f5c10d10251fdd56c9930278f77d8262027f2f1b4ea",
+      "covered": 475,
+      "total": 475,
+      "family": "F06_grid_no_collinear_isosceles",
+      "small_size": 4,
+      "best_num": 19,
+      "best_den": 1,
+      "direction": "maximize",
+      "protocol_tag": "zerofloat-small-exhaustive:F06_grid_no_collinear_isosceles:size-4:best-19-1"
+    },
+    {
+      "seed_id": "ZF-F07-small-exhaustion",
+      "anchor_prop": "prop-t1-zerofloat-bench",
+      "domain": "comp.exact-verifiers",
+      "tier": "T1",
+      "class": "bounded_exhaustion",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/zerofloat-bench",
+      "source_commit": "25a6b82cb1a76b3f9434a05597e04952bdb62360",
+      "source_artifact": "RESULTS.json#F07_pattern_avoid_perm_stat",
+      "manifest_sha256": "sha256:f869bfa34b90957879e93f5c10d10251fdd56c9930278f77d8262027f2f1b4ea",
+      "covered": 720,
+      "total": 720,
+      "family": "F07_pattern_avoid_perm_stat",
+      "small_size": 6,
+      "best_num": 112,
+      "best_den": 1,
+      "direction": "maximize",
+      "protocol_tag": "zerofloat-small-exhaustive:F07_pattern_avoid_perm_stat:size-6:best-112-1"
+    },
+    {
+      "seed_id": "ZF-F08-small-exhaustion",
+      "anchor_prop": "prop-t1-zerofloat-bench",
+      "domain": "comp.exact-verifiers",
+      "tier": "T1",
+      "class": "bounded_exhaustion",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/zerofloat-bench",
+      "source_commit": "25a6b82cb1a76b3f9434a05597e04952bdb62360",
+      "source_artifact": "RESULTS.json#F08_littlewood_l4_merit",
+      "manifest_sha256": "sha256:f869bfa34b90957879e93f5c10d10251fdd56c9930278f77d8262027f2f1b4ea",
+      "covered": 729,
+      "total": 729,
+      "family": "F08_littlewood_l4_merit",
+      "small_size": 6,
+      "best_num": 1,
+      "best_den": 1,
+      "direction": "minimize",
+      "protocol_tag": "zerofloat-small-exhaustive:F08_littlewood_l4_merit:size-6:best-1-1"
+    },
+    {
+      "seed_id": "ZF-F09-small-exhaustion",
+      "anchor_prop": "prop-t1-zerofloat-bench",
+      "domain": "comp.exact-verifiers",
+      "tier": "T1",
+      "class": "bounded_exhaustion",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/zerofloat-bench",
+      "source_commit": "25a6b82cb1a76b3f9434a05597e04952bdb62360",
+      "source_artifact": "RESULTS.json#F09_constrained_debruijn_cover",
+      "manifest_sha256": "sha256:f869bfa34b90957879e93f5c10d10251fdd56c9930278f77d8262027f2f1b4ea",
+      "covered": 511,
+      "total": 511,
+      "family": "F09_constrained_debruijn_cover",
+      "small_size": 8,
+      "best_num": 40,
+      "best_den": 1,
+      "direction": "maximize",
+      "protocol_tag": "zerofloat-small-exhaustive:F09_constrained_debruijn_cover:size-8:best-40-1"
+    },
+    {
+      "seed_id": "ZF-F10-small-exhaustion",
+      "anchor_prop": "prop-t1-zerofloat-bench",
+      "domain": "comp.exact-verifiers",
+      "tier": "T1",
+      "class": "bounded_exhaustion",
+      "epistemic_type": "deductive",
+      "source_repo": "https://github.com/discoveria-ai/zerofloat-bench",
+      "source_commit": "25a6b82cb1a76b3f9434a05597e04952bdb62360",
+      "source_artifact": "RESULTS.json#F10_frac_chromatic_dual_cert",
+      "manifest_sha256": "sha256:f869bfa34b90957879e93f5c10d10251fdd56c9930278f77d8262027f2f1b4ea",
+      "covered": 125,
+      "total": 125,
+      "family": "F10_frac_chromatic_dual_cert",
+      "small_size": 5,
+      "best_num": 7,
+      "best_den": 1,
+      "direction": "minimize",
+      "protocol_tag": "zerofloat-small-exhaustive:F10_frac_chromatic_dual_cert:size-5:best-7-1"
+    }
+  ]
+}

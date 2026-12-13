@@ -1,0 +1,45 @@
+name = "dia-edge"
+main = "src/worker.mjs"
+compatibility_date = "2026-12-13"
+
+# Route de production a activer apres creation DNS api.discoveria.ai (Decision D2)
+# routes = [
+#   { pattern = "api.discoveria.ai/*", zone_name = "discoveria.ai" }
+# ]
+
+[vars]
+DEFAULT_WRITE_LEVEL = "L1"
+SUBNET_WRITE_RPM = "60"
+SUBNET_TRIAL_RPM = "120"
+# Remplacer par l'URL interne du tunnel cloudflared lors du deploiement J4
+ORIGIN_URL = "https://origin-tunnel.example.invalid"
+
+[[kv_namespaces]]
+binding = "EDGE_STATE"
+# Remplacer par l'identifiant cree via : npx wrangler kv namespace create EDGE_STATE
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# Limiteurs natifs Cloudflare (Wrangler >= 4.36.0)
+[[ratelimits]]
+name = "SUBNET_WRITE_LIMITER"
+namespace_id = "1001"
+
+[ratelimits.simple]
+limit = 60
+period = 60
+
+[[ratelimits]]
+name = "SUBNET_TRIAL_LIMITER"
+namespace_id = "1002"
+
+[ratelimits.simple]
+limit = 120
+period = 60
+
+[[ratelimits]]
+name = "KEY_WRITE_LIMITER"
+namespace_id = "1003"
+
+[ratelimits.simple]
+limit = 60
+period = 60
