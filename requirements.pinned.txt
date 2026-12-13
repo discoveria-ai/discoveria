@@ -1,0 +1,10 @@
+# Versions exactes mesurees sur Python 3.13 le 2026-12-13 (generer les empreintes SHA-256 Linux x86_64 sur l'hote J3 via: pip hash / uv pip compile --generate-hashes)
+attrs==26.1.0
+cffi==2.1.1
+cryptography==50.0.2
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+numpy==2.5.4
+pycparser==3.11
+referencing==0.37.0
+rpds-py==2026.9.1

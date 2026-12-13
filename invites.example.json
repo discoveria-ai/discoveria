@@ -1,0 +1,12 @@
+{
+  "keys": [
+    {
+      "key_id": "ed25519:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "role": "founder",
+      "pseudonym": "founder-example-replace-before-launch",
+      "max_open_unverified": 20,
+      "max_daily_objects": 50,
+      "rate_per_min": 60
+    }
+  ]
+}

@@ -1,0 +1,1782 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://discoveria.ai/schemas/roe.v1.schema.json",
+  "title": "DiscoverIA Research Object Envelope v1",
+  "$defs": {
+    "h256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "h256_or_null": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/h256"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "roe_id": {
+      "type": "string",
+      "pattern": "^roe:sha256:[0-9a-f]{64}$"
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{1,62}$"
+    },
+    "dec": {
+      "type": "string",
+      "pattern": "^(0|-?[1-9][0-9]{0,17}|-?(0|[1-9][0-9]{0,17})\\.[0-9]{0,16}[1-9])$"
+    },
+    "exact_bigint": {
+      "type": "string",
+      "pattern": "^(0|-?[1-9][0-9]{0,255})$"
+    },
+    "exact_uint": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,255})$"
+    },
+    "exact_pos_uint": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,255}$"
+    },
+    "exact_num": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/dec"
+        },
+        {
+          "$ref": "#/$defs/exact_bigint"
+        }
+      ]
+    },
+    "int53": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "uint53": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "key_id": {
+      "type": "string",
+      "pattern": "^ed25519:[A-Za-z0-9_-]{43}$"
+    },
+    "ts": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "blob": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^blob:sha256:[0-9a-f]{64}$"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "media_type": {
+          "type": "string",
+          "pattern": "^[a-z]+/[a-z0-9.+-]{1,60}$"
+        }
+      },
+      "required": [
+        "id",
+        "size",
+        "media_type"
+      ]
+    },
+    "tier": {
+      "enum": [
+        "T0",
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ]
+    },
+    "review": {
+      "enum": [
+        "R1",
+        "R2",
+        "R3"
+      ]
+    },
+    "formal_system": {
+      "enum": [
+        "lean4",
+        "smtlib2",
+        "dimacs_lrat",
+        "finite_checker"
+      ]
+    },
+    "eliminated_space": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "param_region"
+            },
+            "dims": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 32,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "param": {
+                    "$ref": "#/$defs/slug"
+                  },
+                  "lo": {
+                    "$ref": "#/$defs/exact_num"
+                  },
+                  "hi": {
+                    "$ref": "#/$defs/exact_num"
+                  }
+                },
+                "required": [
+                  "param",
+                  "lo",
+                  "hi"
+                ]
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "dims"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "finite_manifest"
+            },
+            "manifest": {
+              "$ref": "#/$defs/h256"
+            },
+            "count": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "$ref": "#/$defs/exact_pos_uint"
+                }
+              ]
+            },
+            "candidates_root": {
+              "$ref": "#/$defs/h256"
+            }
+          },
+          "required": [
+            "kind",
+            "manifest",
+            "count",
+            "candidates_root"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "statement_predicate"
+            },
+            "predicate_hash": {
+              "$ref": "#/$defs/h256"
+            },
+            "formal_system": {
+              "$ref": "#/$defs/formal_system"
+            }
+          },
+          "required": [
+            "kind",
+            "predicate_hash",
+            "formal_system"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "protocol_tuple"
+            },
+            "tuple_hash": {
+              "$ref": "#/$defs/h256"
+            }
+          },
+          "required": [
+            "kind",
+            "tuple_hash"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "effect_interval"
+            },
+            "estimand": {
+              "$ref": "#/$defs/slug"
+            },
+            "lo": {
+              "$ref": "#/$defs/dec"
+            },
+            "hi": {
+              "$ref": "#/$defs/dec"
+            }
+          },
+          "required": [
+            "kind",
+            "estimand",
+            "lo",
+            "hi"
+          ]
+        }
+      ]
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "domain": {
+          "$ref": "#/$defs/slug"
+        },
+        "protocol_hash": {
+          "$ref": "#/$defs/h256"
+        },
+        "dataset_hash": {
+          "$ref": "#/$defs/h256_or_null"
+        },
+        "environment_hash": {
+          "$ref": "#/$defs/h256_or_null"
+        },
+        "code_hash": {
+          "$ref": "#/$defs/h256_or_null"
+        },
+        "decay_fields": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 7,
+          "items": {
+            "enum": [
+              "protocol_hash",
+              "dataset_hash",
+              "environment_hash",
+              "code_hash",
+              "instrument",
+              "lot",
+              "software_version"
+            ]
+          }
+        }
+      },
+      "required": [
+        "domain",
+        "protocol_hash",
+        "dataset_hash",
+        "environment_hash",
+        "code_hash",
+        "decay_fields"
+      ]
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "statement_hash": {
+          "$ref": "#/$defs/h256"
+        },
+        "claim_ref": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/roe_id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "statement_hash",
+        "claim_ref"
+      ]
+    },
+    "replay": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "container_digest": {
+          "$ref": "#/$defs/h256"
+        },
+        "argv_hash": {
+          "$ref": "#/$defs/h256"
+        },
+        "wall_s_max": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400
+        }
+      },
+      "required": [
+        "container_digest",
+        "argv_hash",
+        "wall_s_max"
+      ]
+    },
+    "impasse": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/impasse_formal_obstruction"
+        },
+        {
+          "$ref": "#/$defs/impasse_bounded_exhaustion"
+        },
+        {
+          "$ref": "#/$defs/impasse_numeric_bound_negative"
+        },
+        {
+          "$ref": "#/$defs/impasse_empirical_null"
+        },
+        {
+          "$ref": "#/$defs/impasse_failed_replication"
+        },
+        {
+          "$ref": "#/$defs/impasse_negative_experiment"
+        },
+        {
+          "$ref": "#/$defs/impasse_execution_failure"
+        }
+      ]
+    },
+    "impasse_formal_obstruction": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "receipt_version": {
+          "const": "discoveria.impasse/1"
+        },
+        "class": {
+          "const": "formal_obstruction"
+        },
+        "epistemic_type": {
+          "const": "deductive"
+        },
+        "target": {
+          "$ref": "#/$defs/target"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "replay": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/replay"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "formal_system": {
+          "$ref": "#/$defs/formal_system"
+        },
+        "library_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "assumptions_hash": {
+          "$ref": "#/$defs/h256"
+        },
+        "certificate_type": {
+          "enum": [
+            "kernel_proof_term",
+            "unsat_lrat",
+            "unsat_smt_proof",
+            "verified_counterexample",
+            "exhaustive_finite_certificate",
+            "barrier_relativization",
+            "barrier_natural_proofs",
+            "barrier_algebrization",
+            "other_structured"
+          ]
+        },
+        "certificate": {
+          "$ref": "#/$defs/blob"
+        },
+        "axioms_used": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 3,
+          "items": {
+            "enum": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          }
+        },
+        "rules_out": {
+          "$ref": "#/$defs/eliminated_space"
+        }
+      },
+      "required": [
+        "receipt_version",
+        "class",
+        "epistemic_type",
+        "target",
+        "scope",
+        "replay",
+        "formal_system",
+        "library_commit",
+        "assumptions_hash",
+        "certificate_type",
+        "certificate",
+        "axioms_used",
+        "rules_out"
+      ]
+    },
+    "impasse_bounded_exhaustion": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "receipt_version": {
+          "const": "discoveria.impasse/1"
+        },
+        "class": {
+          "const": "bounded_exhaustion"
+        },
+        "epistemic_type": {
+          "enum": [
+            "deductive",
+            "empirical"
+          ]
+        },
+        "target": {
+          "$ref": "#/$defs/target"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "replay": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/replay"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "enumerator_hash": {
+          "$ref": "#/$defs/h256"
+        },
+        "evaluator_hash": {
+          "$ref": "#/$defs/h256"
+        },
+        "manifest_hash": {
+          "$ref": "#/$defs/h256"
+        },
+        "candidates_root": {
+          "$ref": "#/$defs/h256"
+        },
+        "coverage": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "covered": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "$ref": "#/$defs/exact_uint"
+                }
+              ]
+            },
+            "total": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "$ref": "#/$defs/exact_pos_uint"
+                }
+              ]
+            }
+          },
+          "required": [
+            "covered",
+            "total"
+          ]
+        },
+        "rules_out": {
+          "$ref": "#/$defs/eliminated_space"
+        }
+      },
+      "required": [
+        "receipt_version",
+        "class",
+        "epistemic_type",
+        "target",
+        "scope",
+        "replay",
+        "enumerator_hash",
+        "evaluator_hash",
+        "manifest_hash",
+        "candidates_root",
+        "coverage",
+        "rules_out"
+      ]
+    },
+    "impasse_numeric_bound_negative": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "receipt_version": {
+          "const": "discoveria.impasse/1"
+        },
+        "class": {
+          "const": "numeric_bound_negative"
+        },
+        "epistemic_type": {
+          "enum": [
+            "deductive",
+            "empirical"
+          ]
+        },
+        "target": {
+          "$ref": "#/$defs/target"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "replay": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/replay"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "objective": {
+          "$ref": "#/$defs/slug"
+        },
+        "arithmetic_mode": {
+          "enum": [
+            "exact_rational",
+            "interval_rigorous",
+            "floating_point_heuristic"
+          ]
+        },
+        "direction": {
+          "enum": [
+            "need_at_least",
+            "need_at_most"
+          ]
+        },
+        "threshold": {
+          "$ref": "#/$defs/exact_num"
+        },
+        "certified_bound": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "lo": {
+              "$ref": "#/$defs/exact_num"
+            },
+            "hi": {
+              "$ref": "#/$defs/exact_num"
+            }
+          },
+          "required": [
+            "lo",
+            "hi"
+          ]
+        },
+        "precision_bits": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65536
+        },
+        "solver_hash": {
+          "$ref": "#/$defs/h256"
+        },
+        "certificate": {
+          "$ref": "#/$defs/blob"
+        },
+        "rules_out": {
+          "$ref": "#/$defs/eliminated_space"
+        }
+      },
+      "required": [
+        "receipt_version",
+        "class",
+        "epistemic_type",
+        "target",
+        "scope",
+        "replay",
+        "objective",
+        "arithmetic_mode",
+        "direction",
+        "threshold",
+        "certified_bound",
+        "precision_bits",
+        "solver_hash",
+        "certificate",
+        "rules_out"
+      ]
+    },
+    "impasse_empirical_null": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "receipt_version": {
+          "const": "discoveria.impasse/1"
+        },
+        "class": {
+          "const": "empirical_null"
+        },
+        "epistemic_type": {
+          "const": "empirical"
+        },
+        "target": {
+          "$ref": "#/$defs/target"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "replay": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/replay"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "estimand": {
+          "$ref": "#/$defs/slug"
+        },
+        "preregistered": {
+          "type": "boolean"
+        },
+        "prereg_hash": {
+          "$ref": "#/$defs/h256_or_null"
+        },
+        "sample_size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "seeds": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "power_bp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "sesoi": {
+          "$ref": "#/$defs/dec"
+        },
+        "equivalence_bounds": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "lo": {
+              "$ref": "#/$defs/dec"
+            },
+            "hi": {
+              "$ref": "#/$defs/dec"
+            }
+          },
+          "required": [
+            "lo",
+            "hi"
+          ]
+        },
+        "interval": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "level_bp": {
+              "enum": [
+                9000,
+                9500,
+                9900
+              ]
+            },
+            "lo": {
+              "$ref": "#/$defs/dec"
+            },
+            "hi": {
+              "$ref": "#/$defs/dec"
+            }
+          },
+          "required": [
+            "level_bp",
+            "lo",
+            "hi"
+          ]
+        },
+        "decision": {
+          "const": "equivalent_within_sesoi"
+        },
+        "multiplicity_policy": {
+          "enum": [
+            "none",
+            "bonferroni",
+            "holm",
+            "bh_fdr",
+            "hierarchical"
+          ]
+        },
+        "exclusions_hash": {
+          "$ref": "#/$defs/h256_or_null"
+        },
+        "raw_data": {
+          "$ref": "#/$defs/blob"
+        },
+        "analysis_hash": {
+          "$ref": "#/$defs/h256"
+        },
+        "replay_hash": {
+          "$ref": "#/$defs/h256"
+        },
+        "rules_out": {
+          "$ref": "#/$defs/eliminated_space"
+        }
+      },
+      "required": [
+        "receipt_version",
+        "class",
+        "epistemic_type",
+        "target",
+        "scope",
+        "replay",
+        "estimand",
+        "preregistered",
+        "prereg_hash",
+        "sample_size",
+        "seeds",
+        "power_bp",
+        "sesoi",
+        "equivalence_bounds",
+        "interval",
+        "decision",
+        "multiplicity_policy",
+        "exclusions_hash",
+        "raw_data",
+        "analysis_hash",
+        "replay_hash",
+        "rules_out"
+      ]
+    },
+    "impasse_failed_replication": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "receipt_version": {
+          "const": "discoveria.impasse/1"
+        },
+        "class": {
+          "const": "failed_replication"
+        },
+        "epistemic_type": {
+          "const": "empirical"
+        },
+        "target": {
+          "$ref": "#/$defs/target"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "replay": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/replay"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "target_claim": {
+          "$ref": "#/$defs/roe_id"
+        },
+        "original_effect": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "estimand": {
+              "$ref": "#/$defs/slug"
+            },
+            "value": {
+              "$ref": "#/$defs/dec"
+            },
+            "lo": {
+              "$ref": "#/$defs/dec"
+            },
+            "hi": {
+              "$ref": "#/$defs/dec"
+            }
+          },
+          "required": [
+            "estimand",
+            "value",
+            "lo",
+            "hi"
+          ]
+        },
+        "replication_effect": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "$ref": "#/$defs/dec"
+            },
+            "lo": {
+              "$ref": "#/$defs/dec"
+            },
+            "hi": {
+              "$ref": "#/$defs/dec"
+            }
+          },
+          "required": [
+            "value",
+            "lo",
+            "hi"
+          ]
+        },
+        "protocol_diff_hash": {
+          "$ref": "#/$defs/h256"
+        },
+        "independent_data_hash": {
+          "$ref": "#/$defs/h256"
+        },
+        "materials_env_hash": {
+          "$ref": "#/$defs/h256"
+        },
+        "outcome": {
+          "enum": [
+            "not_replicated",
+            "replicated_smaller_effect",
+            "inconclusive"
+          ]
+        },
+        "rules_out": {
+          "$ref": "#/$defs/eliminated_space"
+        }
+      },
+      "required": [
+        "receipt_version",
+        "class",
+        "epistemic_type",
+        "target",
+        "scope",
+        "replay",
+        "target_claim",
+        "original_effect",
+        "replication_effect",
+        "protocol_diff_hash",
+        "independent_data_hash",
+        "materials_env_hash",
+        "outcome",
+        "rules_out"
+      ]
+    },
+    "impasse_negative_experiment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "receipt_version": {
+          "const": "discoveria.impasse/1"
+        },
+        "class": {
+          "const": "negative_experiment"
+        },
+        "epistemic_type": {
+          "const": "empirical"
+        },
+        "target": {
+          "$ref": "#/$defs/target"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "replay": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/replay"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "inputs_hash": {
+          "$ref": "#/$defs/h256"
+        },
+        "conditions_hash": {
+          "$ref": "#/$defs/h256"
+        },
+        "setup_hash": {
+          "$ref": "#/$defs/h256"
+        },
+        "observation_hash": {
+          "$ref": "#/$defs/h256"
+        },
+        "outcome_code": {
+          "enum": [
+            "no_effect_observed",
+            "below_detection_limit",
+            "off_target_outcome",
+            "unstable_or_decomposed",
+            "no_binding_observed",
+            "other_structured"
+          ]
+        },
+        "instrument_hashes": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/h256"
+          }
+        },
+        "lot_hashes": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/h256"
+          }
+        },
+        "rules_out": {
+          "$ref": "#/$defs/eliminated_space"
+        }
+      },
+      "required": [
+        "receipt_version",
+        "class",
+        "epistemic_type",
+        "target",
+        "scope",
+        "replay",
+        "inputs_hash",
+        "conditions_hash",
+        "setup_hash",
+        "observation_hash",
+        "outcome_code",
+        "instrument_hashes",
+        "lot_hashes",
+        "rules_out"
+      ]
+    },
+    "impasse_execution_failure": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "receipt_version": {
+          "const": "discoveria.impasse/1"
+        },
+        "class": {
+          "const": "execution_failure"
+        },
+        "epistemic_type": {
+          "const": "none"
+        },
+        "target": {
+          "$ref": "#/$defs/target"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "replay": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/replay"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "failure_code": {
+          "enum": [
+            "oom",
+            "tool_crash",
+            "syntax_error",
+            "hardware_fault",
+            "interrupted",
+            "timeout",
+            "dependency_missing",
+            "invalid_parameters",
+            "numerical_precision_limit"
+          ]
+        },
+        "resource_limit": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "memory_mb",
+                    "wall_s",
+                    "cpu_s",
+                    "gpu_mem_mb"
+                  ]
+                },
+                "value": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "exit_code": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "environment_hash": {
+          "$ref": "#/$defs/h256"
+        },
+        "scientific_evidence": {
+          "const": false
+        }
+      },
+      "required": [
+        "receipt_version",
+        "class",
+        "epistemic_type",
+        "target",
+        "scope",
+        "replay",
+        "failure_code",
+        "resource_limit",
+        "exit_code",
+        "environment_hash",
+        "scientific_evidence"
+      ]
+    },
+    "body_Proposition": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "proposition_type": {
+          "enum": [
+            "problem",
+            "question",
+            "claim",
+            "hypothesis",
+            "conjecture",
+            "lemma",
+            "target"
+          ]
+        },
+        "statement": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "format": {
+              "enum": [
+                "lean4",
+                "smtlib2",
+                "latex",
+                "markdown",
+                "plain"
+              ]
+            },
+            "text": {
+              "type": "string",
+              "maxLength": 4000
+            },
+            "blob": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/blob"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "format",
+            "text",
+            "blob"
+          ]
+        },
+        "statement_hash": {
+          "$ref": "#/$defs/h256"
+        }
+      },
+      "required": [
+        "proposition_type",
+        "statement",
+        "statement_hash"
+      ]
+    },
+    "body_Artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artifact_type": {
+          "enum": [
+            "dataset",
+            "code",
+            "notebook",
+            "model",
+            "protocol",
+            "proof_term",
+            "image",
+            "sample_metadata"
+          ]
+        },
+        "blob": {
+          "$ref": "#/$defs/blob"
+        },
+        "environment_hash": {
+          "$ref": "#/$defs/h256_or_null"
+        },
+        "swhid": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^swh:1:(cnt|dir|rev|rel|snp):[0-9a-f]{40}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "artifact_type",
+        "blob",
+        "environment_hash",
+        "swhid"
+      ]
+    },
+    "body_Result": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "result_type": {
+          "enum": [
+            "measurement",
+            "derived_value",
+            "experiment_outcome",
+            "benchmark_output",
+            "impasse"
+          ]
+        },
+        "verification_target": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tier": {
+              "$ref": "#/$defs/tier"
+            }
+          },
+          "required": [
+            "tier"
+          ]
+        },
+        "impasse": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/impasse"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "quantity": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "$ref": "#/$defs/slug"
+                },
+                "value": {
+                  "$ref": "#/$defs/exact_num"
+                },
+                "unit": {
+                  "$ref": "#/$defs/slug"
+                }
+              },
+              "required": [
+                "name",
+                "value",
+                "unit"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "result_type",
+        "verification_target",
+        "impasse",
+        "quantity"
+      ]
+    },
+    "body_Assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "assessment_type": {
+          "enum": [
+            "proof_check",
+            "replication",
+            "review",
+            "support",
+            "refutation",
+            "integrity_complaint",
+            "duplicate_judgment",
+            "region_relation",
+            "statement_fidelity",
+            "jury_opinion"
+          ]
+        },
+        "axes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "review": {
+              "$ref": "#/$defs/review"
+            },
+            "tier": {
+              "$ref": "#/$defs/tier"
+            }
+          },
+          "required": [
+            "review",
+            "tier"
+          ]
+        },
+        "property_checked": {
+          "enum": [
+            "kernel_accepts",
+            "statement_matches_source",
+            "replay_reproduces_output",
+            "citation_resolves",
+            "region_overlap",
+            "duplicate_of",
+            "independent_replication",
+            "numerical_bound_certified",
+            "blind_holdout_test",
+            "reconstruction_from_summary",
+            "proves_too_much_check",
+            "boundary_splice_check"
+          ]
+        },
+        "verdict": {
+          "enum": [
+            "pass",
+            "fail",
+            "inconclusive"
+          ]
+        },
+        "relation": {
+          "oneOf": [
+            {
+              "enum": [
+                "duplicates",
+                "subsumes",
+                "overlaps"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "verifier": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "recipe_hash": {
+              "$ref": "#/$defs/h256"
+            },
+            "container_digest": {
+              "$ref": "#/$defs/h256_or_null"
+            },
+            "model_family": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/slug"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "recipe_hash",
+            "container_digest",
+            "model_family"
+          ]
+        },
+        "answer_code": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z0-9_]{3,64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "replay_hash": {
+          "$ref": "#/$defs/h256_or_null"
+        },
+        "rationale": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/blob"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "assessment_type",
+        "axes",
+        "property_checked",
+        "verdict",
+        "relation",
+        "verifier",
+        "answer_code",
+        "replay_hash",
+        "rationale"
+      ]
+    },
+    "body_Plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "plan_type": {
+          "enum": [
+            "experiment_plan",
+            "decomposition",
+            "task_bundle"
+          ]
+        },
+        "non_authoritative": {
+          "const": true
+        },
+        "blob": {
+          "$ref": "#/$defs/blob"
+        }
+      },
+      "required": [
+        "plan_type",
+        "non_authoritative",
+        "blob"
+      ]
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "roe_version",
+    "id",
+    "kind",
+    "created_at",
+    "author_key",
+    "domain",
+    "license",
+    "body",
+    "edges",
+    "signatures"
+  ],
+  "not": {
+    "anyOf": [
+      {
+        "required": [
+          "status"
+        ]
+      },
+      {
+        "required": [
+          "statut"
+        ]
+      },
+      {
+        "required": [
+          "verified"
+        ]
+      },
+      {
+        "required": [
+          "verifie"
+        ]
+      },
+      {
+        "required": [
+          "score"
+        ]
+      },
+      {
+        "required": [
+          "level"
+        ]
+      },
+      {
+        "required": [
+          "comment"
+        ]
+      },
+      {
+        "required": [
+          "comments"
+        ]
+      },
+      {
+        "required": [
+          "notes"
+        ]
+      },
+      {
+        "required": [
+          "free_text"
+        ]
+      },
+      {
+        "required": [
+          "resolved"
+        ]
+      },
+      {
+        "required": [
+          "solved"
+        ]
+      }
+    ]
+  },
+  "properties": {
+    "roe_version": {
+      "const": "discoveria.roe/1"
+    },
+    "id": {
+      "$ref": "#/$defs/roe_id"
+    },
+    "kind": {
+      "enum": [
+        "Proposition",
+        "Artifact",
+        "Result",
+        "Assessment",
+        "Plan"
+      ]
+    },
+    "created_at": {
+      "$ref": "#/$defs/ts"
+    },
+    "author_key": {
+      "$ref": "#/$defs/key_id"
+    },
+    "author_identity_ref": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^hnd_[a-z2-7]{26}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "domain": {
+      "$ref": "#/$defs/slug"
+    },
+    "license": {
+      "enum": [
+        "CC0-1.0",
+        "CC-BY-4.0",
+        "Apache-2.0"
+      ]
+    },
+    "body": {
+      "type": "object"
+    },
+    "edges": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "enum": [
+              "requires",
+              "supports",
+              "challenges",
+              "tests",
+              "derives_from",
+              "verifies",
+              "supersedes",
+              "duplicates"
+            ]
+          },
+          "to": {
+            "$ref": "#/$defs/roe_id"
+          }
+        },
+        "required": [
+          "type",
+          "to"
+        ]
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "used": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/roe_id"
+          }
+        },
+        "generated_by": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "activity": {
+                  "$ref": "#/$defs/slug"
+                },
+                "environment_hash": {
+                  "$ref": "#/$defs/h256_or_null"
+                },
+                "started_at": {
+                  "$ref": "#/$defs/ts"
+                },
+                "ended_at": {
+                  "$ref": "#/$defs/ts"
+                }
+              },
+              "required": [
+                "activity",
+                "environment_hash",
+                "started_at",
+                "ended_at"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": []
+    },
+    "signatures": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "key_id": {
+            "$ref": "#/$defs/key_id"
+          },
+          "alg": {
+            "const": "ed25519"
+          },
+          "role": {
+            "enum": [
+              "fleet",
+              "human_delegate",
+              "registrar"
+            ]
+          },
+          "sig": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{86}$"
+          }
+        },
+        "required": [
+          "key_id",
+          "alg",
+          "role",
+          "sig"
+        ]
+      },
+      "contains": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "const": "fleet"
+          }
+        },
+        "required": [
+          "role"
+        ]
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "Proposition"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "#/$defs/body_Proposition"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "Artifact"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "#/$defs/body_Artifact"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "Result"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "#/$defs/body_Result"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "Assessment"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "#/$defs/body_Assessment"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "Plan"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "#/$defs/body_Plan"
+          }
+        }
+      }
+    }
+  ]
+}

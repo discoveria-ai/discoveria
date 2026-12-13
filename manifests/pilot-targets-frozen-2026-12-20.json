@@ -1,0 +1,209 @@
+{
+  "manifest_version": "discoveria.pilot-targets/1",
+  "frozen_at": "2026-12-13T12:15:00Z",
+  "launch_target_date": "2026-12-20",
+  "pilot_domain_allowlist": [
+    "math.number-theory",
+    "math.formal-conjectures",
+    "comp.exact-verifiers",
+    "bio.wwpdb-prospective",
+    "epi.flusight-prospective"
+  ],
+  "platform_profile": {
+    "lean_toolchain_pilot": "leanprover/lean4:v4.36.0",
+    "lean_ci_min_version": "4.32.2",
+    "lean_forbidden_versions": [
+      "4.32.1"
+    ],
+    "secondary_kernel_status": "PENDING_LINUX_KVM",
+    "firecracker_status": "PENDING_LINUX_KVM",
+    "code_execution_at_launch": false
+  },
+  "tiers": {
+    "T0": {
+      "label": "Formal mathematics (signature lock + static fidelity gate + F2 human lock)",
+      "f2_status": "F1_ONLY_F2_PENDING_EXTERNAL_HUMAN",
+      "targets": [
+        {
+          "target_id": "T0-01-alpoge-audit",
+          "domain": "math.number-theory",
+          "repo_slug": "alpoge-statements-audit",
+          "commit": "42b9e59690c94d310053f93ae22d9a6fdbfe30e4",
+          "checksum_file": "SHA256SUMS.json",
+          "checksum_file_sha256": "sha256:fe49b37659bfb1f0f72f2eaf08cccdb7b45db9fae3010215e07783d42d4394b6",
+          "items_count": 50,
+          "skolem_certificates_count": 11001,
+          "status": "PINNED_SHA256"
+        },
+        {
+          "target_id": "T0-02-twin-primes-h1",
+          "domain": "math.number-theory",
+          "repo_slug": "twin-primes",
+          "commit": "4a0e12088bae7e06b41aae4fa084e4b350c5089c",
+          "repo_toolchain_current": "leanprover/lean4:v4.34.0-rc2",
+          "mathlib_rev": "bbcd1968ee6950abe88b85dba6995da346c4b2a8",
+          "reference_statement": "H1 <= 246 (Polymath8b, arXiv:1407.4897v4)",
+          "h1_176_label": "unconfirmed_preprint",
+          "h1_2_forbidden_claim": true,
+          "status": "PINNED_UPGRADE_4_36_0_PENDING"
+        },
+        {
+          "target_id": "T0-03-formal-conjectures-erdos-20",
+          "domain": "math.formal-conjectures",
+          "upstream_repo": "https://github.com/google-deepmind/formal-conjectures",
+          "commit": null,
+          "target_count": 20,
+          "selection_rule": "20 open Erdos statements cross-checked on erdosproblems.com before final pin",
+          "status": "CLONE_PIN_PENDING"
+        },
+        {
+          "target_id": "T0-05-sas-lean-redteam-canary",
+          "domain": "math.number-theory",
+          "upstream_repo": "https://github.com/discoveria-ai/math-receipts",
+          "commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+          "attacks_count": 40,
+          "clean_controls_count": 15,
+          "public_negative_test_cmd": "python -m discoveria_core.cli negative-test",
+          "status": "VERIFIED"
+        }
+      ]
+    },
+    "T1": {
+      "label": "Exact deterministic computation and dead-end registry",
+      "targets": [
+        {
+          "target_id": "T1-01-song-yue-176-audit",
+          "domain": "math.number-theory",
+          "upstream_repo": "https://github.com/discoveria-ai/song-yue-176-audit",
+          "commit": "edc46fdb93a97c7607cc5f6bd64920a51a63e54a",
+          "evidence_files": {
+            "k38_and_k37_wall_summary.json": "sha256:c714453cc00f8c6bbb7f210d8bcb712881fce623d55c1d131acfa3e48c41a7db",
+            "norm_I38_arb128_summary.json": "sha256:acab8918a8d8740d71611a34f04c7146e453b54eb84a8d6ad772fa9ef6f2a0d1",
+            "cert_f38_zero_gh_summary.json": "sha256:25edecb60db5aa4bf9b12165720f7bd34dd360cae7796ab44dcf697c6209a02b",
+            "fast_audit_summary.json": "sha256:f964e53fdd1021f959a22f691fdeabebd70987ff224303bdd8b21758a462aa46"
+          },
+          "impasse_class_enabled": "numeric_bound_negative",
+          "status": "PINNED_SHA256"
+        },
+        {
+          "target_id": "T1-02-zerofloat-bench-10-families",
+          "domain": "comp.exact-verifiers",
+          "repo_slug": "zerofloat-bench",
+          "commit": "25a6b82cb1a76b3f9434a05597e04952bdb62360",
+          "private_seeds_commitment_sha256": "sha256:036d6d1cea20a92b63f6f1934ab4ede1c4e17cca6293d9d3ca0694e89b8dfc5d",
+          "families": [
+            "F01_weighted_sidon_avoid",
+            "F02_ramsey_edge_coloring",
+            "F03_lee_parity_code",
+            "F04_autocorr_diff_base",
+            "F05_sparse_ternary_det",
+            "F06_grid_no_collinear_isosceles",
+            "F07_pattern_avoid_perm_stat",
+            "F08_littlewood_l4_merit",
+            "F09_constrained_debruijn_cover",
+            "F10_frac_chromatic_dual_cert"
+          ],
+          "private_seeds_published": false,
+          "status": "VERIFIED"
+        },
+        {
+          "target_id": "T1-03-alphaevolve-dual-reading",
+          "domain": "comp.exact-verifiers",
+          "upstream_pr": "https://github.com/google-deepmind/alphaevolve_repository_of_problems/pull/39",
+          "commit": "59744125baea099c3890d4555cc3f7b3d8a2d8bd",
+          "target_count": 5,
+          "rule": "dual exact decimal + binary64 check required before any dead-end receipt",
+          "status": "PINNED_REPLAY_PENDING"
+        },
+        {
+          "target_id": "T1-04-lrat-and-impasse-loop",
+          "domain": "math.number-theory",
+          "upstream_repo": "https://github.com/discoveria-ai/math-receipts",
+          "commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
+          "preseeded_candidates": [
+            "P1-A05-C2",
+            "P2-J02-C4",
+            "P3-A07-C4",
+            "P5-dryrun-missing-k2"
+          ],
+          "status": "PINNED"
+        }
+      ]
+    },
+    "T2": {
+      "label": "Real prospective blind forecasts (server escrow + e-BH/e-LOND)",
+      "gaia_dr4_excluded": true,
+      "gaia_dr4_exclusion_reason": "Public archive opened 2026-12-02 12:00 CET: retrospective benchmark, not prospective blind.",
+      "targets": [
+        {
+          "target_id": "T2-01-wwpdb-weekly",
+          "domain": "bio.wwpdb-prospective",
+          "stream_id": "wwpdb-weekly",
+          "license": "CC0-1.0",
+          "source_archive": "https://files.wwpdb.org/",
+          "scoring_metrics": [
+            "iLDDT",
+            "LDDT",
+            "TM-score",
+            "QS-best",
+            "stoichiometry"
+          ],
+          "missing_prediction_policy": "worst-score-and-e0",
+          "prelock_leak_sentinel_hours": 6,
+          "epochs_scheduled": [
+            {
+              "epoch_id": "PDB-2026-W52A",
+              "expected_phase1_utc": "2026-12-19",
+              "commit_lock_utc": "2026-12-22T22:00:00Z",
+              "truth_not_before_utc": "2026-12-23T00:00:00Z",
+              "target_manifest_sha256": null,
+              "status": "AWAITING_SATURDAY_MANIFEST"
+            },
+            {
+              "epoch_id": "PDB-2026-W53A",
+              "expected_phase1_utc": "2026-12-26",
+              "commit_lock_utc": "2026-12-29T22:00:00Z",
+              "truth_not_before_utc": "2026-12-30T00:00:00Z",
+              "target_manifest_sha256": null,
+              "status": "SCHEDULED"
+            }
+          ]
+        },
+        {
+          "target_id": "T2-02-cdc-flusight-h1",
+          "domain": "epi.flusight-prospective",
+          "stream_id": "flusight-2026-27",
+          "license": "MIT",
+          "source_repo": "https://github.com/cdcepi/FluSight-forecast-hub",
+          "target_name": "wk inc flu hosp",
+          "horizon_weeks_min": 1,
+          "forbidden_horizons": [
+            -1,
+            0
+          ],
+          "scoring_metric": "WIS",
+          "baseline_id": "FluSight-baseline",
+          "missing_prediction_policy": "worst-score-and-e0",
+          "epochs_scheduled": [
+            {
+              "epoch_id": "FLUSIGHT-2026-W52",
+              "commit_lock_utc": "2026-12-24T03:30:00Z",
+              "cdc_deadline_utc": "2026-12-24T04:00:00Z",
+              "reference_date": "2026-12-26",
+              "target_end_date_h1": "2027-01-02",
+              "status": "SCHEDULED"
+            },
+            {
+              "epoch_id": "FLUSIGHT-2027-W01",
+              "commit_lock_utc": "2026-12-31T03:30:00Z",
+              "cdc_deadline_utc": "2026-12-31T04:00:00Z",
+              "reference_date": "2027-01-02",
+              "target_end_date_h1": "2027-01-09",
+              "status": "SCHEDULED"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

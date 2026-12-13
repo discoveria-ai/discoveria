@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "discoveria-core"
+version = "0.1.0"
+description = "Open verification backbone for AI-assisted science: canonical ROE receipts, dead-end xor8/Merkle registry, server-enforced human F2 lock, Ed25519 HTTP API, and local stdio MCP server."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [
+  { name = "Antoine Olivier", email = "antoine.olivier@keplercircle.org" },
+]
+keywords = ["open-science", "verification", "formal-methods", "lean4", "merkle", "ed25519", "mcp", "reproducibility"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: Apache Software License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering",
+]
+dependencies = [
+  "cryptography>=42.0",
+  "jsonschema>=4.22",
+  "referencing>=0.35",
+  "numpy>=1.26",
+]
+
+[project.urls]
+Homepage = "https://discoveria.ai"
+Repository = "https://github.com/discoveria-ai/discoveria-core"
+Issues = "https://github.com/discoveria-ai/discoveria-core/issues"
+
+[project.scripts]
+discoveria = "discoveria_core.cli:main"
+discoveria-mcp = "discoveria_core.mcp_stdio:main"
+
+[tool.setuptools.packages.find]
+include = ["discoveria_core*"]

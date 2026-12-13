@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: discoveria-core-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-standalone:
+    name: Standalone Core Suite (Python 3.13)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout discoveria-core
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python 3.13
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.13"
+
+      - name: Install pinned dependencies and package
+        run: |
+          python -m pip install --no-deps -r requirements.pinned.txt
+          python -m pip install --no-deps --no-build-isolation .
+
+      - name: Run public negative test (redefined addition)
+        run: python -m discoveria_core.cli negative-test
+
+      - name: Run conformance, backbone, and security suites
+        run: |
+          python tests/test_conformance.py
+          python tests/test_backbone.py
+          python tests/test_security_j2.py
+
+      - name: Verify installed CLI entry points
+        run: |
+          discoveria --help
+          discoveria-mcp --help
+
+  test-cross-repo-parity:
+    name: Full Cross-Repo Parity with math-receipts (285 assertions)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout discoveria-core
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: discoveria-core
+
+      - name: Checkout sibling discoveria-ai/math-receipts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: discoveria-ai/math-receipts
+          path: math-receipts
+
+      - name: Setup Python 3.13
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.13"
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+
+      - name: Install pinned dependencies and package
+        working-directory: discoveria-core
+        run: |
+          python -m pip install --no-deps -r requirements.pinned.txt
+          python -m pip install --no-deps --no-build-isolation .
+
+      - name: Run full 285-assertion suite with canon/1 and sas_lean_v2 parity
+        working-directory: discoveria-core
+        env:
+          MATH_RECEIPTS_DIR: ${{ github.workspace }}/math-receipts
+        run: |
+          python -m discoveria_core.cli negative-test
+          python tests/test_conformance.py
+          python tests/test_backbone.py
+          python tests/test_security_j2.py

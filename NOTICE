@@ -1,0 +1,11 @@
+DiscoverIA Core
+Copyright 2026 Antoine Olivier / DiscoverIA (Kepler Circle, non-profit association in formation)
+
+This product includes software developed for DiscoverIA (https://discoveria.ai).
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+AI-Assistance Disclosure:
+AI coding agents assisted with implementation and test scripts under human-owned
+architecture, threat models, protocol design, and independent cross-verification.
+No AI system is an author; all protocol rules and verification gates are owned and
+verified by named human maintainers.

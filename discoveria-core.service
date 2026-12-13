@@ -1,0 +1,43 @@
+[Unit]
+Description=DiscoverIA Core V1 Hardened REST Server (behind Cloudflare Tunnel)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=discoveria
+Group=discoveria
+WorkingDirectory=/opt/discoveria-core
+ExecStart=/opt/discoveria-core/.venv/bin/python -m discoveria_core.cli serve \
+  --host 127.0.0.1 \
+  --port 8787 \
+  --pilot \
+  --write-level L1 \
+  --trust-proxy \
+  --proxy-header CF-Connecting-IP \
+  --invites /etc/discoveria/invites.json \
+  --allow-domain math.number-theory \
+  --allow-domain math.formal-conjectures \
+  --allow-domain comp.exact-verifiers \
+  --allow-domain bio.wwpdb-prospective \
+  --allow-domain epi.flusight-prospective \
+  --data-dir /var/lib/discoveria/store \
+  --key-file /var/lib/discoveria/registrar-key.json
+Restart=on-failure
+RestartSec=3
+
+# Systemd sandboxing and resource limits
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/discoveria
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=4G
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

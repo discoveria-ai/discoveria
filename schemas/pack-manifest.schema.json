@@ -1,0 +1,227 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://discoveria.ai/schemas/pack-manifest.v1.schema.json",
+  "title": "DiscoverIA Dead-End Pack Manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "pack_version",
+    "domain",
+    "generation",
+    "base_generation",
+    "created_at",
+    "shards",
+    "filters",
+    "merkle",
+    "deltas",
+    "signatures"
+  ],
+  "properties": {
+    "pack_version": {
+      "const": "discoveria.dead-end-pack/1"
+    },
+    "domain": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{1,62}$"
+    },
+    "generation": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "base_generation": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "created_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "shards": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "detail_prefix_bits": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16
+        },
+        "detail_url_template": {
+          "type": "string",
+          "pattern": "^(https://|/)[A-Za-z0-9._~:/?#@!$&()*+,;=%{}-]{1,300}$"
+        }
+      },
+      "required": [
+        "detail_prefix_bits",
+        "detail_url_template"
+      ]
+    },
+    "filters": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "role": {
+            "enum": [
+              "exact",
+              "coarse"
+            ]
+          },
+          "type": {
+            "enum": [
+              "xor8-dia1",
+              "binary_fuse8",
+              "bloom"
+            ]
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "key_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^(https://|/)[A-Za-z0-9._~:/?#@!$&()*+,;=%{}-]{1,300}$"
+          }
+        },
+        "required": [
+          "role",
+          "type",
+          "seed",
+          "key_count",
+          "size_bytes",
+          "sha256",
+          "url"
+        ]
+      }
+    },
+    "merkle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "alg": {
+          "const": "rfc6962-sha256"
+        },
+        "leaf": {
+          "const": "receipt_id_sha256_raw_sorted"
+        },
+        "leaf_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "root": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "leaves_url": {
+          "type": "string",
+          "pattern": "^(https://|/)[A-Za-z0-9._~:/?#@!$&()*+,;=%{}-]{1,300}$"
+        }
+      },
+      "required": [
+        "alg",
+        "leaf",
+        "leaf_count",
+        "root",
+        "leaves_url"
+      ]
+    },
+    "deltas": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "generation": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "added_keys": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "exact_filter_url": {
+            "type": "string",
+            "pattern": "^(https://|/)[A-Za-z0-9._~:/?#@!$&()*+,;=%{}-]{1,300}$"
+          },
+          "coarse_filter_url": {
+            "type": "string",
+            "pattern": "^(https://|/)[A-Za-z0-9._~:/?#@!$&()*+,;=%{}-]{1,300}$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "detail_patch_url": {
+            "type": "string",
+            "pattern": "^(https://|/)[A-Za-z0-9._~:/?#@!$&()*+,;=%{}-]{1,300}$"
+          }
+        },
+        "required": [
+          "generation",
+          "added_keys",
+          "exact_filter_url",
+          "coarse_filter_url",
+          "sha256",
+          "detail_patch_url"
+        ]
+      }
+    },
+    "signatures": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "key_id": {
+            "type": "string",
+            "pattern": "^ed25519:[A-Za-z0-9_-]{43}$"
+          },
+          "alg": {
+            "const": "ed25519"
+          },
+          "role": {
+            "enum": [
+              "registrar",
+              "witness"
+            ]
+          },
+          "sig": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{86}$"
+          }
+        },
+        "required": [
+          "key_id",
+          "alg",
+          "role",
+          "sig"
+        ]
+      }
+    }
+  }
+}
