@@ -16,7 +16,7 @@ COPY discoveria_core ./discoveria_core
 
 # En production KVM (J3), remplacer par pip install --require-hashes -r requirements.hashes.txt genere sur l'hote Linux cible
 RUN pip install --no-deps -r requirements.pinned.txt && \
-    pip install --no-deps --no-build-isolation . && \
+    pip install --no-deps -e . && \
     chown -R discoveria:discoveria /opt/discoveria-core /var/lib/discoveria
 
 USER discoveria

@@ -15,7 +15,7 @@ A passing Lean 4 kernel check can silently prove a weakened theorem if a file re
 
 ```bash
 pip install --no-deps -r requirements.pinned.txt
-pip install --no-deps --no-build-isolation -e .
+pip install --no-deps -e .
 
 python -m discoveria_core.cli negative-test
 ```

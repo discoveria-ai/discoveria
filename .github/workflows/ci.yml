@@ -30,7 +30,7 @@ jobs:
       - name: Install pinned dependencies and package
         run: |
           python -m pip install --no-deps -r requirements.pinned.txt
-          python -m pip install --no-deps --no-build-isolation .
+          python -m pip install --no-deps -e .
 
       - name: Run public negative test (redefined addition)
         run: python -m discoveria_core.cli negative-test
@@ -44,6 +44,7 @@ jobs:
       - name: Verify installed CLI entry points
         run: |
           discoveria --help
+          discoveria negative-test
           discoveria-mcp --help
 
   test-cross-repo-parity:
@@ -76,7 +77,7 @@ jobs:
         working-directory: discoveria-core
         run: |
           python -m pip install --no-deps -r requirements.pinned.txt
-          python -m pip install --no-deps --no-build-isolation .
+          python -m pip install --no-deps -e .
 
       - name: Run full 285-assertion suite with canon/1 and sas_lean_v2 parity
         working-directory: discoveria-core

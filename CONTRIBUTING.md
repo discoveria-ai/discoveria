@@ -12,8 +12,8 @@ DiscoverIA is open public infrastructure built **with** mathematicians, domain r
 ## Running the Test Suite Locally
 
 ```bash
-pip install -r requirements.pinned.txt
-pip install --no-deps --no-build-isolation -e .
+pip install --no-deps -r requirements.pinned.txt
+pip install --no-deps -e .
 
 python -m discoveria_core.cli negative-test
 python tests/test_conformance.py
