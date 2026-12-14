@@ -19,6 +19,7 @@ if [[ ! -f "${DB_SRC}" ]]; then
 fi
 
 mkdir -p "${BACKUP_DIR}"
+cd "${BACKUP_DIR}"
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 OUT_DB="${BACKUP_DIR}/discoveria-${STAMP}.sqlite"
 OUT_SHA="${OUT_DB}.sha256"
