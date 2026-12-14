@@ -598,6 +598,69 @@ def test_formal_conjectures_erdos_20_manifest() -> None:
     check("erdos_20_sha_synced", t03["pinned_manifest_sha256"] == actual_sha)
 
 
+def test_t2_watchers_offline() -> None:
+    import gzip
+    from scripts.t2_watchers import (
+        parse_flusight_tasks,
+        parse_wwpdb_unreleased,
+        probe_wwpdb_mirrors,
+    )
+
+    sample_unrel = {
+        "9AAA": {"status_code": "HPUB", "prerelease_sequence_available_flag": "Y", "title": "Complex A"},
+        "9BBB": {"status_code": "AUTH", "prerelease_sequence_available_flag": "N", "title": "No seq"},
+        "9CCC": {"status_code": "REL", "prerelease_sequence_available_flag": "Y", "title": "Complex C"},
+    }
+    gz = gzip.compress(json.dumps(sample_unrel).encode("utf-8"))
+    w_ep = parse_wwpdb_unreleased(
+        gz,
+        epoch_id="PDB-2026-W52A",
+        source_uri="https://files.wwpdb.org/pub/pdb/holdings/unreleased_entries.json.gz",
+        observed_utc="2026-12-19T06:00:00Z",
+        commit_lock_utc="2026-12-22T22:00:00Z",
+        truth_not_before_utc="2026-12-23T00:00:00Z",
+    )
+    check("watcher_wwpdb_filters_flag_y", w_ep["metadata"]["eligible_targets"] == ["9AAA", "9CCC"])
+    check("watcher_wwpdb_sha_present", w_ep["manifest_sha256"].startswith("sha256:"))
+
+    # Sentinelle : 9CCC repond 200 sur PDBe avant verrou -> abort symetrique
+    def _fake_head(url: str) -> int:
+        return 200 if "9ccc" in url.lower() else 404
+
+    rep = probe_wwpdb_mirrors(
+        ["9AAA", "9CCC"],
+        commit_lock_utc="2099-12-22T22:00:00Z",
+        head_fn=_fake_head,
+    )
+    check("watcher_sentinel_detects_leak", rep["aborted_targets"] == ["9CCC"] and rep["clean_targets"] == ["9AAA"])
+
+    # FluSight tasks.json parser
+    sample_tasks = {
+        "rounds": [
+            {
+                "model_tasks": [
+                    {
+                        "task_ids": {
+                            "reference_date": {"required": None, "optional": ["2026-12-19", "2026-12-26"]},
+                            "target": {"required": ["wk inc flu hosp"], "optional": None},
+                            "horizon": {"required": None, "optional": [-1, 0, 1, 2, 3]},
+                        }
+                    }
+                ]
+            }
+        ]
+    }
+    f_ep = parse_flusight_tasks(
+        json.dumps(sample_tasks).encode("utf-8"),
+        epoch_id="FLUSIGHT-2026-W52",
+        reference_date="2026-12-26",
+        source_uri="https://raw.githubusercontent.com/cdcepi/FluSight-forecast-hub/main/hub-config/tasks.json",
+        observed_utc="2026-12-14T13:00:00Z",
+    )
+    check("watcher_flusight_lock_utc", f_ep["commit_lock_utc"] == "2026-12-24T03:30:00Z")
+    check("watcher_flusight_truth_utc", f_ep["truth_not_before_utc"] == "2027-01-03T00:00:00Z")
+
+
 def main() -> int:
     test_commitment_and_validation()
     test_flusight_wis_exact()
@@ -605,6 +668,7 @@ def main() -> int:
     test_e_values_ebh_elond_and_32tok()
     test_http_escrow_merkle_and_missing_reveal()
     test_formal_conjectures_erdos_20_manifest()
+    test_t2_watchers_offline()
     print(f"test_t2_prospective: {PASSED}/{PASSED + FAILED} PASS, {FAILED} FAIL")
     return 0 if FAILED == 0 else 1
 
