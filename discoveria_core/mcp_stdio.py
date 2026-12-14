@@ -308,7 +308,10 @@ class LocalFleetBackend:
     ) -> tuple[int, Any]:
         assert self.api_url is not None
         url = self.api_url + path
-        hdrs = {"Accept": "application/octet-stream" if raw_response else "application/json"}
+        hdrs = {
+            "Accept": "application/octet-stream" if raw_response else "application/json",
+            "User-Agent": "DiscoverIA-MCP/0.2 (+https://github.com/discoveria-ai/discoveria-core)",
+        }
         if self.bearer_token:
             hdrs["Authorization"] = f"Bearer {self.bearer_token}"
         if headers:
