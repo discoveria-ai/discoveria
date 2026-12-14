@@ -9,7 +9,10 @@ BACKUP_DIR="${DISCOVERIA_BACKUP_DIR:-/var/backups/discoveria}"
 RETENTION_HOURS="${BACKUP_RETENTION_HOURS:-72}"
 R2_REMOTE="${DISCOVERIA_R2_REMOTE:-}"
 
-DB_SRC="${DATA_DIR}/discoveria.sqlite"
+DB_SRC="${DATA_DIR}/discoveria.db"
+if [[ ! -f "${DB_SRC}" && -f "${DATA_DIR}/discoveria.sqlite" ]]; then
+  DB_SRC="${DATA_DIR}/discoveria.sqlite"
+fi
 if [[ ! -f "${DB_SRC}" ]]; then
   echo "ERREUR : base introuvable a ${DB_SRC}" >&2
   exit 1
