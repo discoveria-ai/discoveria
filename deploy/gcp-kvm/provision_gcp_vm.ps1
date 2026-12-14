@@ -104,8 +104,15 @@ function Invoke-GcloudStep {
         return
     }
     Write-Host "[EXEC] $Label"
-    $out = & gcloud @CmdArgs 2>&1
-    if ($LASTEXITCODE -ne 0) {
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        $out = & gcloud @CmdArgs 2>&1
+        $rc = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $prevEap
+    }
+    if ($rc -ne 0) {
         $text = ($out | Out-String)
         if ($IgnoreExists -and $text -match "already exists") {
             Write-Host "  (deja present, ignore)"
