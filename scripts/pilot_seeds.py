@@ -32,6 +32,7 @@ from discoveria_core.store import DiscoverIAStore, utc_now_iso  # noqa: E402
 from discoveria_core.xor8 import exact_key, tag64, xor8_query  # noqa: E402
 
 DEFAULT_CATALOG = REPO_ROOT / "manifests" / "pilot-seeds-catalog-2026-12-20.json"
+DEFAULT_ERDOS_20 = REPO_ROOT / "manifests" / "formal-conjectures-erdos-20-2026-12-20.json"
 PILOT_ALLOWLIST = {
     "math.number-theory",
     "math.formal-conjectures",
@@ -333,9 +334,46 @@ def verify_and_load_store(
         store.close()
 
 
+def build_erdos_20_propositions(
+    erdos_manifest: dict[str, Any],
+    sk: Any,
+    kid: str,
+    created_at: str | None = None,
+) -> list[dict[str, Any]]:
+    """Construit les 20 objets Proposition Lean 4 depuis formal-conjectures-erdos-20-2026-12-20.json."""
+    now = created_at or utc_now_iso()
+    props: list[dict[str, Any]] = []
+    for t in erdos_manifest.get("targets", []):
+        prop = seal(
+            {
+                "roe_version": "discoveria.roe/1",
+                "kind": "Proposition",
+                "created_at": now,
+                "author_key": kid,
+                "author_identity_ref": None,
+                "domain": erdos_manifest.get("domain", "math.formal-conjectures"),
+                "license": "CC0-1.0",
+                "body": {
+                    "proposition_type": "conjecture",
+                    "statement": {
+                        "format": "lean4",
+                        "text": t["statement_preview"],
+                        "blob": None,
+                    },
+                    "statement_hash": t["statement_sha256"],
+                },
+                "edges": [],
+            },
+            [("fleet", sk, kid)],
+        )
+        props.append(prop)
+    return props
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Genere, signe et charge les 42 impasses d'amorcage DiscoverIA")
     parser.add_argument("--catalog", default=str(DEFAULT_CATALOG))
+    parser.add_argument("--include-erdos-20", action="store_true", help="Ingere aussi les 20 conjectures d'Erdos ouvertes")
     parser.add_argument("--key-file", default=None, help="Cle Ed25519 fondatrice/registrar (ephemere si omise)")
     parser.add_argument("--load-into", default=None, help="Dossier DiscoverIAStore local cible")
     parser.add_argument("--push-api", default=None, help="URL API HTTP distante pour soumettre le lot signe")
@@ -351,6 +389,10 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.push_api:
         props, results, _ = build_seed_objects(catalog, sk, kid)
+        if args.include_erdos_20 and DEFAULT_ERDOS_20.is_file():
+            props = props + build_erdos_20_propositions(
+                json.loads(DEFAULT_ERDOS_20.read_text(encoding="utf-8")), sk, kid
+            )
         backend = LocalFleetBackend(seed_hex, api_url=args.push_api)
         st, resp = backend.submit_batch(props + results, idem_key="idem-pilot-house-seeds-2026-12-20")
         out = {"ok": st == 200, "api_url": args.push_api, "status": st, "response": resp}
@@ -359,6 +401,17 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.load_into:
         receipt = verify_and_load_store(catalog, pathlib.Path(args.load_into), sk, kid)
+        if args.include_erdos_20 and DEFAULT_ERDOS_20.is_file():
+            erdos_props = build_erdos_20_propositions(
+                json.loads(DEFAULT_ERDOS_20.read_text(encoding="utf-8")), sk, kid
+            )
+            st_store = DiscoverIAStore(pathlib.Path(args.load_into), registrar_sk=sk, registrar_key_id=kid)
+            try:
+                ebatch = build_signed_batch(erdos_props, sk, kid, "batch-erdos-20-2026-12-20", utc_now_iso())
+                st_e, _ = st_store.ingest_signed_batch(ebatch, kid, "idem-erdos-20-2026-12-20")
+                receipt["erdos_20_ingested"] = len(erdos_props) if st_e == 200 else 0
+            finally:
+                st_store.close()
     else:
         with tempfile.TemporaryDirectory(prefix="discoveria-seeds-") as td:
             receipt = verify_and_load_store(catalog, pathlib.Path(td), sk, kid)

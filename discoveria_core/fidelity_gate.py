@@ -121,7 +121,7 @@ PRIMITIVE_REDEF_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
 ]
 
 IMPORT_RE = re.compile(r"^\s*import\s+([A-Za-z0-9_.]+)", re.MULTILINE)
-ALLOWED_IMPORT_PREFIXES = ("Init", "Std", "Mathlib")
+ALLOWED_IMPORT_PREFIXES = ("Init", "Std", "Mathlib", "FormalConjectures", "FormalConjecturesUtil")
 VER_RE = re.compile(r"(\d+)\.(\d+)\.(\d+)")
 
 

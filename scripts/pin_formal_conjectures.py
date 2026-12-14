@@ -25,7 +25,7 @@ if str(ROOT) not in sys.path:
 from discoveria_core.fidelity_gate import check_lean_statement_fidelity, statement_sha256  # noqa: E402
 
 OPEN_THEOREM_RE = re.compile(
-    r"@\[category\s+research\s+open[^\]]*\]\s*(?:--[^\n]*\n\s*)*theorem\s+(erdos_(\d+))\s*(.*?):=\s*by",
+    r"@\[category\s+research\s+open[^\]]*\]\s*(?:--[^\n]*\n\s*)*theorem\s+(erdos_(\d+)(?:\.[A-Za-z0-9_']+)*)\s*(.*?):=\s*by",
     re.DOTALL,
 )
 

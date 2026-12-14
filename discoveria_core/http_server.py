@@ -13,6 +13,7 @@ from typing import Any
 
 from .admission import AdmissionPolicy, WriteLevel
 from .canon import sha256_hex, verify_batch_envelope, verify_http_request
+from .fidelity_gate import check_lean_statement_fidelity
 from .store import DiscoverIAStore
 
 MAX_BATCH_BYTES = 4 * 1024 * 1024
@@ -31,6 +32,7 @@ SECURITY_HEADERS = {
 VALID_POST_PREFIXES = (
     "/v1/batches",
     "/v1/impasses/check",
+    "/v1/fidelity/check",
     "/v1/leases",
     "/v1/propositions/",
     "/v1/ops/",
@@ -522,6 +524,36 @@ def make_handler(
                     )
                     return
 
+            if path == "/v1/domains":
+                self._send_json(200, {"domains": store.list_domains()})
+                return
+
+            if path == "/v1/propositions":
+                qs = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+                dom = qs.get("domain", [None])[0]
+                q = qs.get("q", [None])[0]
+                try:
+                    lim = int(qs.get("limit", ["50"])[0])
+                except ValueError:
+                    lim = 50
+                self._send_json(200, {"propositions": store.list_propositions(domain=dom, query=q, limit=lim)})
+                return
+
+            if path == "/v1/impasses":
+                qs = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+                dom = qs.get("domain", [None])[0]
+                sh = qs.get("statement_hash", [None])[0]
+                pid = qs.get("proposition_id", [None])[0]
+                try:
+                    lim = int(qs.get("limit", ["50"])[0])
+                except ValueError:
+                    lim = 50
+                self._send_json(
+                    200,
+                    {"impasses": store.list_impasses(domain=dom, statement_hash=sh, proposition_id=pid, limit=lim)},
+                )
+                return
+
             if path == "/v1/t2/epochs":
                 self._send_json(200, {"epochs": store.list_t2_epochs()})
                 return
@@ -606,6 +638,7 @@ def make_handler(
 
             is_batch = path == "/v1/batches"
             is_check = path == "/v1/impasses/check"
+            is_fidelity_check = path == "/v1/fidelity/check"
             is_resolve = path.startswith("/v1/propositions/") and path.endswith("/resolve")
             is_lease_claim = path == "/v1/leases"
             is_lease_prog = path.startswith("/v1/leases/") and path.endswith("/progress")
@@ -619,6 +652,7 @@ def make_handler(
             if not (
                 is_batch
                 or is_check
+                or is_fidelity_check
                 or is_resolve
                 or is_lease_claim
                 or is_lease_prog
@@ -741,7 +775,7 @@ def make_handler(
                     if st_p != 200:
                         self._send_problem(st_p, code_p, det_p, retry_after=ra_p, close=True)
                         return
-                elif is_check or is_resolve:
+                elif is_check or is_resolve or is_fidelity_check:
                     st_t, code_t, det_t, ra_t = admission.check_trial_read(
                         client_ip=self._client_ip()
                     )
@@ -872,15 +906,44 @@ def make_handler(
                         return
 
                 if status >= 400:
-                    self._send_problem(status, resp.get("code", "batch_rejected"))
+                    self._send_problem(status, resp.get("code", "batch_rejected"), resp.get("detail", ""))
                 else:
                     self._send_json(status, resp)
+                return
+
+            if is_fidelity_check:
+                lean_src = payload.get("lean_source")
+                ref_stmt = payload.get("reference_statement")
+                prop_id = payload.get("proposition_id")
+                toolchain = payload.get("toolchain_version")
+                if not isinstance(lean_src, str) or not lean_src.strip():
+                    self._send_problem(422, "R-FIDELITY-INVALID-INPUT", "lean_source (string) is required")
+                    return
+                if not ref_stmt and isinstance(prop_id, str) and prop_id.strip():
+                    pobj = store.get_object(prop_id)
+                    if pobj is None or pobj.get("kind") != "Proposition":
+                        self._send_problem(404, "object_not_found", f"proposition {prop_id} not found")
+                        return
+                    ref_stmt = ((pobj.get("body") or {}).get("statement") or {}).get("text")
+                if not isinstance(ref_stmt, str) or not ref_stmt.strip():
+                    self._send_problem(
+                        422,
+                        "R-FIDELITY-INVALID-INPUT",
+                        "either proposition_id or reference_statement is required",
+                    )
+                    return
+                rep = check_lean_statement_fidelity(
+                    lean_src,
+                    ref_stmt,
+                    toolchain_version=str(toolchain) if toolchain else None,
+                )
+                self._send_json(200, rep.to_dict())
                 return
 
             if is_check:
                 status, resp = store.check_impasses(payload)
                 if status >= 400:
-                    self._send_problem(status, resp.get("code", "check_invalid"))
+                    self._send_problem(status, resp.get("code", "check_invalid"), resp.get("detail", ""))
                 else:
                     self._send_json(status, resp)
                 return

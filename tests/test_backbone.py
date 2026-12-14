@@ -422,7 +422,7 @@ def run_backbone_tests() -> tuple[int, int, list[str]]:
             check("MCP returned 6 JSON-RPC responses", len(lines) == 6, str(len(lines)))
             if len(lines) == 6:
                 check("MCP server/discover protocol 2026-07-28", lines[0]["result"]["protocolVersion"] == "2026-07-28")
-                check("MCP tools/list has 8 tools", len(lines[1]["result"]["tools"]) == 8)
+                check("MCP tools/list has 17 tools", len(lines[1]["result"]["tools"]) == 17)
                 check("MCP resources/read manifest ok", json.loads(lines[2]["result"]["contents"][0]["text"])["generation"] == 1)
                 chk_data = json.loads(lines[3]["result"]["content"][0]["text"])
                 check("MCP check_impasses hard skip", chk_data["data"]["results"][0]["prune_mode"] == "hard")

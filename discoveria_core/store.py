@@ -1146,6 +1146,146 @@ class DiscoverIAStore:
             "pending_unverified_count": int(pending),
         }
 
+    # ---- Catalogue public de decouverte (domaines, propositions, impasses lisibles) ----
+    def list_domains(self) -> list[dict[str, Any]]:
+        rows = self.db.execute(
+            "SELECT domain, "
+            "SUM(CASE WHEN kind='Proposition' THEN 1 ELSE 0 END) AS props, "
+            "SUM(CASE WHEN kind='Result' THEN 1 ELSE 0 END) AS results, "
+            "COUNT(*) AS total "
+            "FROM objects GROUP BY domain ORDER BY domain ASC"
+        ).fetchall()
+        imp_counts = dict(
+            self.db.execute(
+                "SELECT domain, COUNT(*) FROM impasse_index GROUP BY domain"
+            ).fetchall()
+        )
+        t2_counts = dict(
+            self.db.execute(
+                "SELECT domain, COUNT(*) FROM t2_epochs GROUP BY domain"
+            ).fetchall()
+        )
+        all_domains = sorted({r[0] for r in rows} | set(imp_counts.keys()) | set(t2_counts.keys()))
+        by_dom = {r[0]: r for r in rows}
+        out: list[dict[str, Any]] = []
+        for dom in all_domains:
+            r = by_dom.get(dom)
+            out.append(
+                {
+                    "domain": dom,
+                    "propositions_count": int(r[1]) if r else 0,
+                    "results_count": int(r[2]) if r else 0,
+                    "impasses_count": int(imp_counts.get(dom, 0)),
+                    "t2_epochs_count": int(t2_counts.get(dom, 0)),
+                    "total_objects": int(r[3]) if r else 0,
+                }
+            )
+        return out
+
+    def list_propositions(
+        self,
+        *,
+        domain: str | None = None,
+        query: str | None = None,
+        limit: int = 50,
+    ) -> list[dict[str, Any]]:
+        lim = max(1, min(int(limit), 200))
+        if domain:
+            rows = self.db.execute(
+                "SELECT id, domain, created_at, full_json FROM objects "
+                "WHERE kind='Proposition' AND domain=? ORDER BY created_at DESC, id ASC",
+                (domain,),
+            ).fetchall()
+        else:
+            rows = self.db.execute(
+                "SELECT id, domain, created_at, full_json FROM objects "
+                "WHERE kind='Proposition' ORDER BY created_at DESC, id ASC"
+            ).fetchall()
+
+        imp_by_sh = dict(
+            self.db.execute(
+                "SELECT statement_hash, COUNT(*) FROM impasse_index GROUP BY statement_hash"
+            ).fetchall()
+        )
+        q_low = query.strip().lower() if isinstance(query, str) and query.strip() else None
+        out: list[dict[str, Any]] = []
+        for oid, dom, created_at, raw_json in rows:
+            obj = json.loads(raw_json)
+            body = obj.get("body") or {}
+            stmt = body.get("statement") or {}
+            text = str(stmt.get("text") or "")
+            fmt = str(stmt.get("format") or "")
+            sh = str(body.get("statement_hash") or "")
+            if q_low and (q_low not in text.lower() and q_low not in dom.lower() and q_low not in oid.lower()):
+                continue
+            st = self.compute_proposition_status(oid)
+            out.append(
+                {
+                    "id": oid,
+                    "domain": dom,
+                    "created_at": created_at,
+                    "proposition_type": body.get("proposition_type"),
+                    "statement_format": fmt,
+                    "statement_text": text,
+                    "statement_hash": sh,
+                    "impasses_count": int(imp_by_sh.get(sh, 0)),
+                    "public_status": st["public_status"] if st else "unknown",
+                    "resolved_locked": st["resolved_locked"] if st else True,
+                }
+            )
+            if len(out) >= lim:
+                break
+        return out
+
+    def list_impasses(
+        self,
+        *,
+        domain: str | None = None,
+        statement_hash: str | None = None,
+        proposition_id: str | None = None,
+        limit: int = 50,
+    ) -> list[dict[str, Any]]:
+        lim = max(1, min(int(limit), 200))
+        target_sh = statement_hash
+        if proposition_id and not target_sh:
+            pobj = self.get_object(proposition_id)
+            if pobj and pobj.get("kind") == "Proposition":
+                target_sh = (pobj.get("body") or {}).get("statement_hash")
+        clauses: list[str] = []
+        params: list[Any] = []
+        if domain:
+            clauses.append("domain=?")
+            params.append(domain)
+        if target_sh:
+            clauses.append("statement_hash=?")
+            params.append(target_sh)
+        where = ("WHERE " + " AND ".join(clauses)) if clauses else ""
+        rows = self.db.execute(
+            f"SELECT id, class, epistemic_type, statement_hash, domain, replayable, detail_json "
+            f"FROM impasse_index {where} ORDER BY domain ASC, id ASC LIMIT ?",
+            (*params, lim),
+        ).fetchall()
+        out: list[dict[str, Any]] = []
+        for oid, cls, ep_type, sh, dom, replayable, detail_b in rows:
+            imp = json.loads(detail_b)
+            out.append(
+                {
+                    "id": oid,
+                    "domain": dom,
+                    "class": cls,
+                    "epistemic_type": ep_type,
+                    "statement_hash": sh,
+                    "replayable": bool(replayable),
+                    "protocol_hash": (imp.get("scope") or {}).get("protocol_hash"),
+                    "rules_out": imp.get("rules_out"),
+                    "measured_quantity": imp.get("measured_quantity"),
+                    "threshold": imp.get("threshold"),
+                    "direction": imp.get("direction"),
+                    "summary": imp.get("summary") or imp.get("diagnostic_summary") or "",
+                }
+            )
+        return out
+
     # ---- Delegations RGPD effacables (D13 / N7) ----
     def put_delegation(self, cert: dict[str, Any], now_iso: str | None = None) -> tuple[int, dict[str, Any]]:
         if err := self.registry.validate_error_code("delegation.v1", cert):

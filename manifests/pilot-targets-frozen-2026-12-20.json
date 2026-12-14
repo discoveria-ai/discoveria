@@ -55,7 +55,7 @@
           "upstream_lean_toolchain": "leanprover/lean4:v4.33.1",
           "target_count": 20,
           "pinned_manifest": "manifests/formal-conjectures-erdos-20-2026-12-20.json",
-          "pinned_manifest_sha256": "sha256:543870271a7ed9552d77aec6d04a9afce28699cc13594b1399b63a116f610a4e",
+          "pinned_manifest_sha256": "sha256:f50659e0f4afca0c4832a9dafdfba9ed4335194490c33643c43d8445338ac362",
           "selection_rule": "First 20 numerically ordered @[category research open] ErdosProblems/*.lean passing F0->F1 fidelity gate",
           "status": "PINNED_SHA256"
         },

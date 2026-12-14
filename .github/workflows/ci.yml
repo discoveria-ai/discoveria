@@ -42,6 +42,7 @@ jobs:
           python tests/test_security_j2.py
           python tests/test_j4_ops_and_seeds.py
           python tests/test_t2_prospective.py
+          python tests/test_mcp_ux_e2e.py
 
       - name: Verify installed CLI entry points
         run: |
@@ -93,4 +94,5 @@ jobs:
           python tests/test_security_j2.py
           python tests/test_j4_ops_and_seeds.py
           python tests/test_t2_prospective.py
+          python tests/test_mcp_ux_e2e.py
           node --test edge/dia-edge/test/dia_edge.test.mjs

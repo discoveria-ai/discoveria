@@ -50,22 +50,22 @@
     },
     {
       "problem_number": 12,
-      "theorem_name": "erdos_12",
+      "theorem_name": "erdos_12.parts.iii",
       "erdos_url": "https://www.erdosproblems.com/12",
       "file_path": "FormalConjectures/ErdosProblems/12.lean",
       "file_sha256": "sha256:e17467df4195e082231c0e1e89bfcf7bc7744d2708e7c3afcec6cd4902c3b579",
-      "statement_sha256": "sha256:187c779a5e8d167ce1b85f53764e59ec240916a9d1dac081da5767944039b1b6",
-      "statement_preview": "theorem erdos_12 .parts.iii : ∀ (A : Set ℕ), IsGood A → Summable (fun (n : A) ↦ (1 / n : ℝ))",
+      "statement_sha256": "sha256:2e1ca1f90c936fb61838381780dca47c74f3668484eb5959263ef3c46803e31a",
+      "statement_preview": "theorem erdos_12.parts.iii : ∀ (A : Set ℕ), IsGood A → Summable (fun (n : A) ↦ (1 / n : ℝ))",
       "fidelity_gate_f1": "PASS"
     },
     {
       "problem_number": 13,
-      "theorem_name": "erdos_13",
+      "theorem_name": "erdos_13.variants.general",
       "erdos_url": "https://www.erdosproblems.com/13",
       "file_path": "FormalConjectures/ErdosProblems/13.lean",
       "file_sha256": "sha256:4e674124563f973c5227a5840df7f11d956f40096a1e6063e1fb8317ed74a6de",
-      "statement_sha256": "sha256:1f9696de016f4f83fa5266ae0517e7eede7559cdac68a7a5c697c584738eec4a",
-      "statement_preview": "theorem erdos_13 .variants.general : ∀ r : ℕ, ∃ C : ℝ, ∀ N : ℕ, ∀ A ⊆ Icc 1 N, (∀ a ∈ A, ∀ (b : Fin r → ℕ), (∀ i, b i ∈ A) → (∀ i, a < b i) → ¬ (a ∣ ∑ i, b i)) → (A.card : ℝ) ≤ (N : ℝ) / (r + 1) + C",
+      "statement_sha256": "sha256:4306cf0e9599737d7436716253018fda249f4e09e14154a70c87feccf8394012",
+      "statement_preview": "theorem erdos_13.variants.general : ∀ r : ℕ, ∃ C : ℝ, ∀ N : ℕ, ∀ A ⊆ Icc 1 N, (∀ a ∈ A, ∀ (b : Fin r → ℕ), (∀ i, b i ∈ A) → (∀ i, a < b i) → ¬ (a ∣ ∑ i, b i)) → (A.card : ℝ) ≤ (N : ℝ) / (r + 1) + C",
       "fidelity_gate_f1": "PASS"
     },
     {
@@ -110,12 +110,12 @@
     },
     {
       "problem_number": 21,
-      "theorem_name": "erdos_21",
+      "theorem_name": "erdos_21.variants.three_n",
       "erdos_url": "https://www.erdosproblems.com/21",
       "file_path": "FormalConjectures/ErdosProblems/21.lean",
       "file_sha256": "sha256:6ff3944a3544b389fdfe12f1936de224ee785c0a5a732c15fd792c2c9cfc8e3f",
-      "statement_sha256": "sha256:cbc1f3c41684bbdb734f8c97dba4e8107e9300834d87265d943a9c1902c1f0ff",
-      "statement_preview": "theorem erdos_21 .variants.three_n : ∃ C : ℕ, ∀ᶠ n : ℕ in atTop, f n ≤ 3 * n + C ∧ 3 * n ≤ f n + C",
+      "statement_sha256": "sha256:8e959688c92fe92ab51397a18be33abf2000fad1f315949e42d779bb03121be5",
+      "statement_preview": "theorem erdos_21.variants.three_n : ∃ C : ℕ, ∀ᶠ n : ℕ in atTop, f n ≤ 3 * n + C ∧ 3 * n ≤ f n + C",
       "fidelity_gate_f1": "PASS"
     },
     {
@@ -180,12 +180,12 @@
     },
     {
       "problem_number": 36,
-      "theorem_name": "erdos_36",
+      "theorem_name": "erdos_36.variants.lower",
       "erdos_url": "https://www.erdosproblems.com/36",
       "file_path": "FormalConjectures/ErdosProblems/36.lean",
       "file_sha256": "sha256:e95c8a24d0916c59ad6e44b6b18581df18db97e6685735cf10f867029357bd98",
-      "statement_sha256": "sha256:266b6a171abe500215433f4541c3dd857218404a968be1361039d90fe57207b0",
-      "statement_preview": "theorem erdos_36 .variants.lower: ∃ (c : ℝ), 0.379005 < c ∧ c ≤ atTop.liminf MinOverlapQuotient ∧ c = erdos_36.variants.lower.answer",
+      "statement_sha256": "sha256:f853edb66d822bc4bbbbb00db7dc90ce7384792751d8bd790ae5c5476cd0e140",
+      "statement_preview": "theorem erdos_36.variants.lower : ∃ (c : ℝ), 0.379005 < c ∧ c ≤ atTop.liminf MinOverlapQuotient ∧ c = erdos_36.variants.lower.answer",
       "fidelity_gate_f1": "PASS"
     },
     {

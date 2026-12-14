@@ -6,17 +6,24 @@
   "public_status_cap": "F1_ONLY_F2_PENDING_EXTERNAL_HUMAN",
   "anchor_propositions": [
     {
-      "anchor_id": "prop-t0-sas-lean-fidelity",
+      "anchor_id": "prop-t0-twin-primes-h1-246",
       "domain": "math.number-theory",
       "proposition_type": "conjecture",
       "statement_format": "lean4",
+      "statement_text": "theorem twin_primes_h1_246 : ∀ N : ℕ, ∃ p q : ℕ, N ≤ p ∧ p < q ∧ q - p ≤ 246 ∧ Nat.Prime p ∧ Nat.Prime q"
+    },
+    {
+      "anchor_id": "prop-t0-sas-lean-fidelity",
+      "domain": "math.number-theory",
+      "proposition_type": "conjecture",
+      "statement_format": "plain",
       "statement_text": "[KEPLER-CIRCLE HOUSE SEED — F2 PENDING, NEVER CERTIFIED] Lean 4 statement-fidelity audit corpus (Collatz and Twin Primes H1 <= 246 reference, 18 verified redteam bypass obstructions)."
     },
     {
       "anchor_id": "prop-t0-alpoge-audit",
       "domain": "math.number-theory",
       "proposition_type": "conjecture",
-      "statement_format": "lean4",
+      "statement_format": "plain",
       "statement_text": "[KEPLER-CIRCLE HOUSE SEED — F2 PENDING, NEVER CERTIFIED] Alpoge 41 statements and p-adic Skolem orders 3-5 exhaustive audit certificates."
     },
     {
@@ -147,11 +154,6 @@
           "param": "grid_m",
           "lo": "1024",
           "hi": "1024"
-        },
-        {
-          "param": "q_measured",
-          "lo": "0.9918384",
-          "hi": "0.9918384"
         }
       ],
       "protocol_tag": "song-yue-wall:k37:F_SY_conservative"

@@ -209,7 +209,7 @@ def test_pilot_42_signed_seeds_end_to_end(tmp_path: pathlib.Path | None = None):
     sk, kid, _ = generate_keypair()
     receipt = ps.verify_and_load_store(catalog, tmp_path / "seed_store", sk, kid)
     assert receipt["ok"] is True
-    assert receipt["propositions_ingested"] == 4
+    assert receipt["propositions_ingested"] == 5
     assert receipt["impasses_ingested"] == 42
     assert receipt["impasses_by_class"] == {
         "numeric_bound_negative": 10,
@@ -218,7 +218,7 @@ def test_pilot_42_signed_seeds_end_to_end(tmp_path: pathlib.Path | None = None):
     }
     assert receipt["xor8_hits"] == 42
     assert receipt["check_exact_hard_matches"] == 42
-    assert receipt["f2_locked_propositions"] == 4
+    assert receipt["f2_locked_propositions"] == 5
     assert receipt["f2_certified"] is False
 
 
