@@ -65,9 +65,9 @@ echo "=== [4/8] Deploiement du depot discoveria-core ==="
 if [[ ! -d "${APP_DIR}/.git" ]]; then
   git clone --branch "${REPO_REF}" --single-branch "${REPO_URL}" "${APP_DIR}"
 else
-  git -C "${APP_DIR}" fetch origin "${REPO_REF}"
-  git -C "${APP_DIR}" checkout "${REPO_REF}"
-  git -C "${APP_DIR}" pull --ff-only origin "${REPO_REF}"
+  git -c safe.directory="${APP_DIR}" -C "${APP_DIR}" fetch origin "${REPO_REF}"
+  git -c safe.directory="${APP_DIR}" -C "${APP_DIR}" checkout "${REPO_REF}"
+  git -c safe.directory="${APP_DIR}" -C "${APP_DIR}" pull --ff-only origin "${REPO_REF}"
 fi
 
 # Exige Python 3.13 (profil M21, PEP 696 TypeVar default requis par referencing epingle)
