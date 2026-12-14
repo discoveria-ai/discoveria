@@ -72,16 +72,18 @@ discoveria serve --host 127.0.0.1 --port 8787 --pilot --write-level L1 \
 
 ---
 
-## Verified Tests, Confinement & Stress Benchmarks (`364/364 PASS, 0 FAIL`)
+## Verified Tests, Confinement & Stress Benchmarks (All Suites Passing, 0 FAIL)
 
 ```bash
-python tests/test_conformance.py     # 151/151 PASS (schemas, JCS, Ed25519, xor8, Merkle, applicability)
-python tests/test_backbone.py        #  37/37  PASS (batching, WAL store, GDPR, HTTP, MCP N5, 12 threads)
-python tests/test_security_j2.py     #  97/97  PASS (G1/G2, F2 lock, Ed25519 auth, L0..L3, HTTP limits, red-team)
-python tests/test_j4_ops_and_seeds.py #  3/3   PASS (ops L0..L3, ntfy watchdog, 42 signed pre-seeded dead ends)
-python tests/test_t2_prospective.py  #  70/70  PASS (salted escrow, FluSight WIS, wwPDB sentinel, e-BH/e-LOND, Erdos-20)
-node --test edge/dia-edge/test/dia_edge.test.mjs # 7/7 PASS (1k burst /64 + 10k unknown keys -> 0 origin hits)
-python tests/bench_100k_writers.py   # Crash recovery + 100k logical writers benchmark
+python -m discoveria.cli negative-test               #   5/5   PASS (redefined-addition & statement-drift negative suite)
+python tests/test_conformance.py                     # 151/151 PASS (schemas, JCS, Ed25519, xor8, Merkle, applicability)
+python tests/test_backbone.py                        #  37/37  PASS (batching, WAL store, GDPR, HTTP, MCP N5, 12 threads)
+python tests/test_security_j2.py                     #  96/96  PASS standalone (97/97 PASS in cross-repo CI with math-receipts)
+python tests/test_j4_ops_and_seeds.py                #   3/3   PASS (ops L0..L3, ntfy watchdog, 42 signed pre-seeded dead ends)
+python tests/test_t2_prospective.py                  #  70/70  PASS (salted escrow, FluSight WIS, wwPDB sentinel, e-BH/e-LOND, Erdos-20)
+python tests/test_mcp_ux_e2e.py                      #  19/19  PASS (discovery API, 17-tool stdio MCP, Twin Primes H1, Erdos-20)
+node --test edge/dia-edge/test/dia_edge.test.mjs     #   7/7   PASS (1k burst /64 + 10k unknown keys -> 0 origin hits)
+python tests/bench_100k_writers.py                   # Crash recovery (Phase A) + 100k logical writers (Phase B)
 ```
 
 Measured results on Ubuntu 24.04 Linux KVM (GCP `n2-standard-2`, Python `3.13.18`, `PRAGMA synchronous=FULL`, `2026-12-14`):
@@ -99,7 +101,7 @@ Measured results on Ubuntu 24.04 Linux KVM (GCP `n2-standard-2`, Python `3.13.18
 - [`discoveria-ai/math-receipts`](https://github.com/discoveria-ai/math-receipts) — Zero-D1 mechanical proof-receipt validator (`canon/1`), Lean 4 `sas_lean` red-team gate, and Stage-2 verifiers (`Gerbicz-Pietrzak`, `LRAT`).
 - [`discoveria-ai/song-yue-176-audit`](https://github.com/discoveria-ai/song-yue-176-audit) — Exact interval/numerical audit documenting the `k = 37` obstruction (`Q = 0.998105 < 1`).
 - [`discoveria-ai/gaia-dr4-community`](https://github.com/discoveria-ai/gaia-dr4-community) — Open verification toolkit for ESA Gaia DR4 blind pre-registration ([DOI 10.5281/zenodo.24745092](https://doi.org/10.5281/zenodo.24745092)).
-- [`antoine-olivier/research`](https://github.com/antoine-olivier/research) — Full public CC BY 4.0 research register (`123` entries across `48` rows, `11` Zenodo DOIs, including published errata and null results).
+- [`antoine-olivier/research`](https://github.com/antoine-olivier/research) — Full public CC BY 4.0 research register (`126` entries across `51` rows, `11` distinct Zenodo DOIs in `results.csv`, including published errata and null results).
 
 ---
 

@@ -52,7 +52,7 @@ jobs:
           discoveria-mcp --help
 
   test-cross-repo-parity:
-    name: Full Cross-Repo Parity with math-receipts (285 assertions)
+    name: Full Cross-Repo Parity with math-receipts
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
