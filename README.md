@@ -3,7 +3,7 @@
 [![CI](https://github.com/discoveria-ai/discoveria-core/actions/workflows/ci.yml/badge.svg)](https://github.com/discoveria-ai/discoveria-core/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
-**Open, neutral, offline-verifiable infrastructure for AI-assisted science: signed Research Object Envelopes (`ROE`), sub-millisecond dead-end registries (`xor8` + Merkle), a server-enforced human verification lock on `"resolved"`, and a local-key `stdio` MCP server.**
+**Open, neutral, offline-verifiable infrastructure for AI-assisted science: signed Research Object Envelopes (`ROE`), sub-millisecond dead-end registries (`xor8` + Merkle), server-enforced human verification lock on `"resolved"`, prospective blind T2 science evaluation (`wwPDB` + `CDC FluSight` with exact `WIS`, `e-BH`, and `e-LOND`), and a local-key `stdio` MCP server.**
 
 Built to stay runnable, inspectable, and community-owned long after any single vendor or frontier AI lab changes course. See the self-annulling [Founding Trust Charter](CHARTER.md), [Pilot Scope (FR)](PILOT-SCOPE.md), [Security Policy](SECURITY.md), and [Contributing Guide](CONTRIBUTING.md).
 
@@ -46,8 +46,10 @@ Expected output: `5/5 PASS` (blocks 3 primitive-redefinition attacks and silent 
 | **Admission & Rate Control** | `discoveria_core/admission.py` | Invite-only pseudonymous keys (`R-INVITE-REQUIRED`), domain allowlist (`R-FAMILLE`), per-key and ephemeral salted `/64` quotas (`R-QUOTA`, zero IP persistence), `L0..L3` write levels, 12-metric ops snapshot. |
 | **Hardened REST Server** | `discoveria_core/http_server.py` | Ed25519 auth on blobs/leases/metrics, pre-quota envelope verification, `10 s` body deadline, strict `Content-Length`, `4 MiB` cap, bounded concurrency (`503 R-OVERLOADED`), `/v1/propositions/{id}/status` and `/resolve`. |
 | **Lean 4 Fidelity Gate** | `discoveria_core/fidelity_gate.py` | Static `F0 -> F1` Lean 4 lexer blocking `instance`/notation redefinitions, core shadowing, homoglyphs, suffix weakening, and vulnerable Lean `4.32.1`. |
-| **Local MCP & CLI** | `discoveria_core/mcp_stdio.py`, `cli.py` | `stdio` MCP server (8 tools, N5 key isolation) and CLI (`join`, `mcp-config`, `check`, `negative-test`, `serve`). |
-| **Deployment & Manifests** | `Dockerfile`, `discoveria-core.service`, `manifests/` | Non-root Python 3.13 container, hardened `systemd` unit, pinned dependencies, and frozen `T0`/`T1`/`T2` pilot targets manifest (`manifests/pilot-targets-frozen-2026-12-20.json`). |
+| **Prospective Blind T2 Engine** | `discoveria_core/t2_prospective.py`, `scripts/t2_watchers.py` | Salted pre-truth escrow (`DiscoverIA/T2/v1\0`), RFC 6962 Merkle sealing, exact `Fraction` CDC FluSight `WIS` (`horizon >= 1`), wwPDB Phase-I watcher + 6 h pre-lock leak sentinel (`LEAKED_PRELOCK`), exact `e-BH` / `e-LOND`, and 32-token non-confirmatory audit (`arXiv:2606.11045`). |
+| **Edge Anti-Noise Worker** | `edge/dia-edge/` | Zero-dependency Cloudflare Worker enforcing invite allowlist, salted `/64` rate limits, `4 MiB` cap, and global `L0..L3` KV write switch before origin. |
+| **Local MCP & CLI** | `discoveria_core/mcp_stdio.py`, `cli.py` | `stdio` MCP server (8 tools, N5 key isolation) and CLI (`join`, `mcp-config`, `check`, `negative-test`, `t2-self-test`, `serve`, `ops-level`, `ops-metrics`). |
+| **Deployment & Manifests** | `Dockerfile`, `deploy/gcp-kvm/`, `manifests/` | Non-root Python 3.13 container, GCP KVM + Firecracker `v1.18.0` (`T01`–`T13`) + double Lean kernel (`4.36.0` + `lean4lean`), `requirements.hashes.txt` (`x86_64`), 42 signed house seeds, and 20 pinned open Erdős targets (`FormalConjectures` `3a717b71`). |
 
 ---
 
@@ -58,6 +60,7 @@ discoveria join             # Generates a local Ed25519 keypair (0600 permission
 discoveria mcp-config       # Prints local stdio MCP client configuration
 discoveria check            # Verifies local setup and schemas
 discoveria negative-test    # Runs the 5-case "redefined addition" negative suite
+discoveria t2-self-test     # Runs offline T2 replay (wwPDB, FluSight WIS, Merkle, e-BH, e-LOND)
 ```
 
 To run the hardened REST server locally in pilot mode:
@@ -69,19 +72,25 @@ discoveria serve --host 127.0.0.1 --port 8787 --pilot --write-level L1 \
 
 ---
 
-## Verified Tests & Stress Benchmarks (`285/285 PASS, 0 FAIL`)
+## Verified Tests, Confinement & Stress Benchmarks (`364/364 PASS, 0 FAIL`)
 
 ```bash
-python tests/test_conformance.py    # 151/151 PASS (schemas, JCS, Ed25519, xor8, Merkle, applicability)
-python tests/test_backbone.py       #  37/37  PASS (batching, WAL store, GDPR, HTTP, MCP N5, 12 threads)
-python tests/test_security_j2.py    #  97/97  PASS (G1/G2, F2 lock, Ed25519 auth, L0..L3, HTTP limits, red-team)
-python tests/bench_100k_writers.py  # Crash recovery + 100k logical writers benchmark
+python tests/test_conformance.py     # 151/151 PASS (schemas, JCS, Ed25519, xor8, Merkle, applicability)
+python tests/test_backbone.py        #  37/37  PASS (batching, WAL store, GDPR, HTTP, MCP N5, 12 threads)
+python tests/test_security_j2.py     #  97/97  PASS (G1/G2, F2 lock, Ed25519 auth, L0..L3, HTTP limits, red-team)
+python tests/test_j4_ops_and_seeds.py #  3/3   PASS (ops L0..L3, ntfy watchdog, 42 signed pre-seeded dead ends)
+python tests/test_t2_prospective.py  #  70/70  PASS (salted escrow, FluSight WIS, wwPDB sentinel, e-BH/e-LOND, Erdos-20)
+node --test edge/dia-edge/test/dia_edge.test.mjs # 7/7 PASS (1k burst /64 + 10k unknown keys -> 0 origin hits)
+python tests/bench_100k_writers.py   # Crash recovery + 100k logical writers benchmark
 ```
 
-Measured results (Python 3.13, `PRAGMA synchronous=FULL`, independently cross-audited on 2026-12-13):
+Measured results on Ubuntu 24.04 Linux KVM (GCP `n2-standard-2`, Python `3.13.18`, `PRAGMA synchronous=FULL`, `2026-12-14`):
 
-- **Phase A (`2,000` HTTP writers + `5 × kill -9` hard kills):** `2,020 / 2,020` acknowledged objects intact after WAL recovery, `0` lost, `0` gaps, `100/100` idempotent replay, `PRAGMA integrity_check = ok`, final WAL `0.98 MiB`.
-- **Phase B (`100,000` logical writers + `800` duplicates):** `100,200` unique + `800` duplicates handled, `0` lost, `0` gaps, `0` lock retries, `227.7` obj/s (`p50 = 3.81 ms`, `p95 = 32.68 ms`, WAL peak `4.79 MiB`).
+- **Firecracker confinement (`T01`–`T13`):** `13/13 PASS` (`Firecracker v1.18.0` + `Jailer v1.18.0`, real `/dev/kvm` microVM boot `Linux 6.1.155`, `0` network, `0` TAP, `128 MiB`, `smt=false`, default seccomp level `2`, `0` host drives, `0` zombie processes).
+- **Double Lean 4 kernel:** `leanprover/lean4:v4.36.0` + independent `digama0/lean4lean` (`d0d21c1f`, `81/81` jobs) verified on clean witness + `negative-test` `5/5 PASS`.
+- **Phase A (`2,000` HTTP writers + `5 × SIGKILL` real kills on Linux KVM):** `2,020 / 2,020` acknowledged objects intact after WAL recovery, `0` lost, `0` gaps, `100/100` idempotent replay, `PRAGMA integrity_check = ok`, `10.65 s` (`p50 = 46.0 ms`, `p95 = 65.7 ms`).
+- **Phase B (`100,000` logical writers + `800` duplicates on Linux KVM):** `100,200` unique + `800` duplicates handled, `0` lost, `0` gaps, `0` lock retries, `500/500` idempotent replay, `PRAGMA integrity_check = ok`, **`338.2` obj/s** (`p50 = 6.73 ms`, `298.7 s`).
+- **Live emergency switch (`M03`):** `L1 -> L2 -> L3 -> L1` verified on running `discoveria-core.service` in **`53–59 ms`** without restart, audited in `ops_audit_log`.
 
 ---
 
