@@ -38,7 +38,12 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
 apt-get install -y --no-install-recommends \
   ca-certificates curl git gnupg jq sqlite3 ufw unattended-upgrades \
-  python3 python3-venv python3-pip cpu-checker
+  software-properties-common cpu-checker
+if ! command -v python3.13 >/dev/null 2>&1; then
+  add-apt-repository -y ppa:deadsnakes/ppa
+  apt-get update -y
+  apt-get install -y --no-install-recommends python3.13 python3.13-venv
+fi
 
 # Pare-feu local : tout entrant bloque hors loopback et SSH IAP GCP (35.235.240.0/20)
 ufw --force reset
@@ -65,8 +70,11 @@ else
   git -C "${APP_DIR}" pull --ff-only origin "${REPO_REF}"
 fi
 
-# Choisir Python 3.13 si disponible, sinon python3 systeme
-PY_BIN="$(command -v python3.13 || command -v python3)"
+# Exige Python 3.13 (profil M21, PEP 696 TypeVar default requis par referencing epingle)
+PY_BIN="$(command -v python3.13)"
+if [[ -d "${APP_DIR}/.venv" ]] && ! "${APP_DIR}/.venv/bin/python" --version 2>/dev/null | grep -q "3\.13"; then
+  rm -rf "${APP_DIR}/.venv"
+fi
 "${PY_BIN}" -m venv "${APP_DIR}/.venv"
 "${APP_DIR}/.venv/bin/pip" install --upgrade pip
 "${APP_DIR}/.venv/bin/pip" install --no-deps -r "${APP_DIR}/requirements.pinned.txt"
