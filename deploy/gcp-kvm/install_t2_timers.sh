@@ -17,14 +17,14 @@ chmod 750 "${RECEIPT_DIR}"
 cat >/etc/systemd/system/discoveria-t2-wwpdb.service <<'EOF'
 [Unit]
 Description=DiscoverIA T2 wwPDB Phase-I Weekly Watcher
-After=network-online.target discoveria-core.service
+After=network-online.target discoveria.service
 
 [Service]
 Type=oneshot
 User=discoveria
 Group=discoveria
-WorkingDirectory=/opt/discoveria-core
-ExecStart=/bin/bash -c '/opt/discoveria-core/.venv/bin/python /opt/discoveria-core/scripts/t2_watchers.py wwpdb-phase1 > /var/lib/discoveria/t2-receipts/wwpdb-$(date -u +%%Y%%m%%dT%%H%%M%%SZ).json'
+WorkingDirectory=/opt/discoveria
+ExecStart=/bin/bash -c '/opt/discoveria/.venv/bin/python /opt/discoveria/scripts/t2_watchers.py wwpdb-phase1 > /var/lib/discoveria/t2-receipts/wwpdb-$(date -u +%%Y%%m%%dT%%H%%M%%SZ).json'
 EOF
 
 cat >/etc/systemd/system/discoveria-t2-wwpdb.timer <<'EOF'
@@ -42,14 +42,14 @@ EOF
 cat >/etc/systemd/system/discoveria-t2-flusight.service <<'EOF'
 [Unit]
 Description=DiscoverIA T2 CDC FluSight Weekly Sync Watcher
-After=network-online.target discoveria-core.service
+After=network-online.target discoveria.service
 
 [Service]
 Type=oneshot
 User=discoveria
 Group=discoveria
-WorkingDirectory=/opt/discoveria-core
-ExecStart=/bin/bash -c '/opt/discoveria-core/.venv/bin/python /opt/discoveria-core/scripts/t2_watchers.py flusight-sync > /var/lib/discoveria/t2-receipts/flusight-$(date -u +%%Y%%m%%dT%%H%%M%%SZ).json'
+WorkingDirectory=/opt/discoveria
+ExecStart=/bin/bash -c '/opt/discoveria/.venv/bin/python /opt/discoveria/scripts/t2_watchers.py flusight-sync > /var/lib/discoveria/t2-receipts/flusight-$(date -u +%%Y%%m%%dT%%H%%M%%SZ).json'
 EOF
 
 cat >/etc/systemd/system/discoveria-t2-flusight.timer <<'EOF'

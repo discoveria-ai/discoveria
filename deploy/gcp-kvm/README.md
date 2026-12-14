@@ -19,17 +19,17 @@ Ce dossier prepare la machine Linux pilote sur Google Cloud (Decision `D1`, cred
    ```bash
    gcloud compute ssh discoveria-pilot-kvm-1 --project="<TON_PROJET_GCP>" --zone="europe-west1-b" --tunnel-through-iap
    grep -cw vmx /proc/cpuinfo ; ls -la /dev/kvm
-   sudo bash /opt/discoveria-core/deploy/gcp-kvm/bootstrap_vm.sh
+   sudo bash /opt/discoveria/deploy/gcp-kvm/bootstrap_vm.sh
    ```
 3. **Configurer l'alerte telephone `ntfy` et valider la porte `M13`** :
    - Completer `NTFY_URL` dans `/etc/discoveria/ops.env` (ex. `https://ntfy.sh/<sujet-prive>`).
    - Lancer le test reel :
      ```bash
-     sudo -u discoveria bash -c 'set -a; source /etc/discoveria/ops.env; /opt/discoveria-core/.venv/bin/python /opt/discoveria-core/deploy/gcp-kvm/watchdog_ntfy.py --test-alert'
+     sudo -u discoveria bash -c 'set -a; source /etc/discoveria/ops.env; /opt/discoveria/.venv/bin/python /opt/discoveria/deploy/gcp-kvm/watchdog_ntfy.py --test-alert'
      ```
 4. **Valider les portes `M03` (bascule `< 60 s`) et `M06` (sauvegarde + restauration)** :
    ```bash
-   sudo -u discoveria /opt/discoveria-core/deploy/gcp-kvm/backup_restore.sh
-   sudo -u discoveria bash /opt/discoveria-core/deploy/gcp-kvm/switch_level.sh L2 "test_m03"
-   sudo -u discoveria bash /opt/discoveria-core/deploy/gcp-kvm/switch_level.sh L1 "retour_pilote"
+   sudo -u discoveria /opt/discoveria/deploy/gcp-kvm/backup_restore.sh
+   sudo -u discoveria bash /opt/discoveria/deploy/gcp-kvm/switch_level.sh L2 "test_m03"
+   sudo -u discoveria bash /opt/discoveria/deploy/gcp-kvm/switch_level.sh L1 "retour_pilote"
    ```

@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "discoveria-core"
+name = "discoveria"
 version = "0.1.0"
 description = "Open verification backbone for AI-assisted science: canonical ROE receipts, dead-end xor8/Merkle registry, server-enforced human F2 lock, Ed25519 HTTP API, and local stdio MCP server."
 readme = "README.md"
@@ -33,12 +33,12 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://discoveria.ai"
-Repository = "https://github.com/discoveria-ai/discoveria-core"
-Issues = "https://github.com/discoveria-ai/discoveria-core/issues"
+Repository = "https://github.com/discoveria-ai/discoveria"
+Issues = "https://github.com/discoveria-ai/discoveria/issues"
 
 [project.scripts]
-discoveria = "discoveria_core.cli:main"
-discoveria-mcp = "discoveria_core.mcp_stdio:main"
+discoveria = "discoveria.cli:main"
+discoveria-mcp = "discoveria.mcp_stdio:main"
 
 [tool.setuptools.packages.find]
-include = ["discoveria_core*"]
+include = ["discoveria*"]

@@ -1,5 +1,5 @@
 [Unit]
-Description=DiscoverIA Core V1 Hardened REST Server (behind Cloudflare Tunnel)
+Description=DiscoverIA V1 Hardened REST Server (behind Cloudflare Tunnel)
 After=network-online.target
 Wants=network-online.target
 
@@ -7,8 +7,8 @@ Wants=network-online.target
 Type=simple
 User=discoveria
 Group=discoveria
-WorkingDirectory=/opt/discoveria-core
-ExecStart=/opt/discoveria-core/.venv/bin/python -m discoveria_core.cli serve \
+WorkingDirectory=/opt/discoveria
+ExecStart=/opt/discoveria/.venv/bin/python -m discoveria.cli serve \
   --host 127.0.0.1 \
   --port 8787 \
   --pilot \

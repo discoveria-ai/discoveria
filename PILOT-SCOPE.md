@@ -1,6 +1,6 @@
 # Périmètre du pilote DiscoverIA — Ouverture du 20 décembre 2026
 
-Date : 14 décembre 2026. Ce document fixe ce que le pilote accepte, ce qu'il refuse et les codes d'erreur normatifs de `discoveria-core/`.
+Date : 14 décembre 2026. Ce document fixe ce que le pilote accepte, ce qu'il refuse et les codes d'erreur normatifs de `discoveria/`.
 
 ---
 
@@ -36,8 +36,8 @@ Le pilote ouvre les paliers `T0`, `T1` et `T2` sur cinq domaines autorisés, iso
 
 - **Python** : `3.13.18`, dépendances épinglées dans `requirements.pinned.txt` et vérifiées par empreinte dans `requirements.hashes.txt` sous Linux `x86_64`.
 - **Lean 4** : profil plateforme `4.36.0` plus second noyau indépendant `lean4lean` au commit `d0d21c1f`, plancher CI `>= 4.32.2`, version `4.32.1` rejetée mécaniquement.
-- **Test négatif public** : `python -m discoveria_core.cli negative-test` rejette toute redéfinition de `+`, `HAdd`, `Nat.add` et toute dérive silencieuse d'énoncé.
-- **Rejeu T2 prospectif** : `python -m discoveria_core.cli t2-self-test` rejoue `wwPDB`, `CDC FluSight`, le scellement Merkle, `e-BH` et `e-LOND` hors ligne.
+- **Test négatif public** : `python -m discoveria.cli negative-test` rejette toute redéfinition de `+`, `HAdd`, `Nat.add` et toute dérive silencieuse d'énoncé.
+- **Rejeu T2 prospectif** : `python -m discoveria.cli t2-self-test` rejoue `wwPDB`, `CDC FluSight`, le scellement Merkle, `e-BH` et `e-LOND` hors ligne.
 - **Cibles gelées** : `manifests/pilot-targets-frozen-2026-12-20.json` inclut les `20` conjectures d'Erdős ouvertes épinglées sur `FormalConjectures` `3a717b71` et exclut `Gaia DR4` de `T2`, public depuis le 2 décembre 2026.
 
 ### 3. Catalogue complet des codes de refus `R-*`

@@ -23,13 +23,13 @@ esac
 
 API_URL="${DISCOVERIA_API_URL:-http://127.0.0.1:8787}"
 KEY_FILE="${DISCOVERIA_KEY_FILE:-/var/lib/discoveria/registrar-key.json}"
-PY_BIN="${DISCOVERIA_PYTHON:-/opt/discoveria-core/.venv/bin/python}"
+PY_BIN="${DISCOVERIA_PYTHON:-/opt/discoveria/.venv/bin/python}"
 KV_NAMESPACE_ID="${CLOUDFLARE_EDGE_KV_ID:-}"
 
 T0_MS="$(date +%s%3N)"
 
 echo "[1/2] Bascule origine (${API_URL}) -> ${LEVEL}"
-"${PY_BIN}" -m discoveria_core.cli ops-level \
+"${PY_BIN}" -m discoveria.cli ops-level \
   --api-url "${API_URL}" \
   --key-file "${KEY_FILE}" \
   --level "${LEVEL}" \

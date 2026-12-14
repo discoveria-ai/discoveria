@@ -71,7 +71,7 @@ def cmd_mcp_config(args: argparse.Namespace) -> int:
         "mcpServers": {
             "discoveria": {
                 "command": sys.executable,
-                "args": ["-m", "discoveria_core.mcp_stdio"],
+                "args": ["-m", "discoveria.mcp_stdio"],
                 "env": env,
             }
         }

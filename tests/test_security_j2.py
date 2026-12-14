@@ -22,8 +22,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import discoveria_core as D  # noqa: E402
-from discoveria_core.http_server import MAX_BATCH_BYTES, create_http_server  # noqa: E402
+import discoveria as D  # noqa: E402
+from discoveria.http_server import MAX_BATCH_BYTES, create_http_server  # noqa: E402
 
 
 def _h(s: str) -> str:
@@ -940,7 +940,7 @@ def run_security_j2_tests() -> tuple[int, int, list[str]]:
     check("Public redefined-addition negative test 5/5 PASS", neg_rep["all_passed"] and neg_rep["passed_count"] == 5)
 
     proc_neg = subprocess.run(
-        [sys.executable, "-m", "discoveria_core.cli", "negative-test"],
+        [sys.executable, "-m", "discoveria.cli", "negative-test"],
         cwd=str(ROOT),
         capture_output=True,
         text=True,

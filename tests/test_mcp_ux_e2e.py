@@ -14,10 +14,10 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from discoveria_core.admission import AdmissionPolicy, InvitedKey, WriteLevel
-from discoveria_core.canon import build_signed_batch, key_from_seed
-from discoveria_core.http_server import create_http_server
-from discoveria_core.store import DiscoverIAStore, utc_now_iso
+from discoveria.admission import AdmissionPolicy, InvitedKey, WriteLevel
+from discoveria.canon import build_signed_batch, key_from_seed
+from discoveria.http_server import create_http_server
+from discoveria.store import DiscoverIAStore, utc_now_iso
 from scripts.pilot_seeds import build_erdos_20_propositions, verify_and_load_store
 
 PASSED = 0
@@ -80,7 +80,7 @@ def main() -> int:
             [
                 sys.executable,
                 "-m",
-                "discoveria_core.mcp_stdio",
+                "discoveria.mcp_stdio",
                 "--api-url",
                 base_url,
                 "--key-file",

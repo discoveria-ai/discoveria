@@ -24,13 +24,13 @@ import urllib.request
 from dataclasses import dataclass
 from typing import Any
 
-# Assure l'import de discoveria_core meme si lance hors du repertoire racine
+# Assure l'import de discoveria meme si lance hors du repertoire racine
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from discoveria_core.canon import key_from_seed, sign_http_request  # noqa: E402
-from discoveria_core.mcp_stdio import load_or_create_fleet_seed  # noqa: E402
+from discoveria.canon import key_from_seed, sign_http_request  # noqa: E402
+from discoveria.mcp_stdio import load_or_create_fleet_seed  # noqa: E402
 
 
 @dataclass(frozen=True)

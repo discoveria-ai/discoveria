@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Veilleurs reseau reels Tier T2 (DR3-05) : wwPDB Phase-I, sentinelle anti-fuite 6h et CDC FluSight.
 
-Zero dependance externe (stdlib urllib/gzip + discoveria_core).
+Zero dependance externe (stdlib urllib/gzip + discoveria).
 Chaque capteur enregistre l'URI source, l'horodatage UTC d'observation et l'empreinte SHA-256
 des octets bruts avant tout parsing, puis peut enregistrer l'epoque ou declencher un abort
 symetrique sur l'API DiscoverIA via requete HTTP Ed25519 signee fondateur.
@@ -24,9 +24,9 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from discoveria_core.canon import key_from_seed, sign_http_request  # noqa: E402
-from discoveria_core.store import utc_now_iso  # noqa: E402
-from discoveria_core.t2_prospective import (  # noqa: E402
+from discoveria.canon import key_from_seed, sign_http_request  # noqa: E402
+from discoveria.store import utc_now_iso  # noqa: E402
+from discoveria.t2_prospective import (  # noqa: E402
     WWPDB_MAX_TARGETS_PER_BUNDLE,
     evaluate_prelock_leak_sentinel,
 )
@@ -36,7 +36,7 @@ FLUSIGHT_TASKS_URL = "https://raw.githubusercontent.com/cdcepi/FluSight-forecast
 FLUSIGHT_TARGET_CSV_URL = (
     "https://raw.githubusercontent.com/cdcepi/FluSight-forecast-hub/main/target-data/target-hospital-admissions.csv"
 )
-USER_AGENT = "DiscoverIA-T2-Watcher/1.0 (+https://github.com/discoveria-ai/discoveria-core)"
+USER_AGENT = "DiscoverIA-T2-Watcher/1.0 (+https://github.com/discoveria-ai/discoveria)"
 
 
 def _http_get_bytes(url: str, timeout: float = 30.0) -> bytes:

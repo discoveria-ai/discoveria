@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: discoveria-core-ci-${{ github.ref }}
+  group: discoveria-ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - name: Checkout discoveria-core
+      - name: Checkout discoveria
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Python 3.13
@@ -33,7 +33,7 @@ jobs:
           python -m pip install --no-deps -e .
 
       - name: Run public negative test (redefined addition)
-        run: python -m discoveria_core.cli negative-test
+        run: python -m discoveria.cli negative-test
 
       - name: Run conformance, backbone, security, J4 ops/seeds, and T2 prospective suites
         run: |
@@ -56,10 +56,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - name: Checkout discoveria-core
+      - name: Checkout discoveria
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: discoveria-core
+          path: discoveria
 
       - name: Checkout sibling discoveria-ai/math-receipts
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -78,17 +78,17 @@ jobs:
           node-version: "22"
 
       - name: Install pinned dependencies and package
-        working-directory: discoveria-core
+        working-directory: discoveria
         run: |
           python -m pip install --no-deps -r requirements.pinned.txt
           python -m pip install --no-deps -e .
 
       - name: Run full cross-repo suite with canon/1, sas_lean_v2, J4 seeds, and dia-edge
-        working-directory: discoveria-core
+        working-directory: discoveria
         env:
           MATH_RECEIPTS_DIR: ${{ github.workspace }}/math-receipts
         run: |
-          python -m discoveria_core.cli negative-test
+          python -m discoveria.cli negative-test
           python tests/test_conformance.py
           python tests/test_backbone.py
           python tests/test_security_j2.py

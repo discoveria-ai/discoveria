@@ -4,7 +4,7 @@
 
 set -euo pipefail
 
-APP_DIR="${1:-/opt/discoveria-core}"
+APP_DIR="${1:-/opt/discoveria}"
 OUT_FILE="${2:-/tmp/requirements.hashes.txt}"
 PY_BIN="${APP_DIR}/.venv/bin/python"
 PIP_BIN="${APP_DIR}/.venv/bin/pip"

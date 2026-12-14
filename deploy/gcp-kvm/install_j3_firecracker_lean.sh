@@ -139,11 +139,11 @@ echo "KERNEL_2_LEAN4LEAN=PASS (${L4L_COMMIT})"
 rm -rf "${WITNESS_DIR}"
 
 # Test negatif public 'addition redefinie' (5/5 PASS)
-/opt/discoveria-core/.venv/bin/python -m discoveria_core.cli negative-test >/tmp/neg-test.json
+/opt/discoveria/.venv/bin/python -m discoveria.cli negative-test >/tmp/neg-test.json
 jq -r '"NEGATIVE_TEST=" + (if .all_passed then "PASS" else "FAIL" end) + " (" + (.passed|tostring) + "/" + (.total|tostring) + ")"' /tmp/neg-test.json 2>/dev/null || cat /tmp/neg-test.json | head -n 5
 rm -f /tmp/neg-test.json
 
 # Drill sauvegarde + restauration SQLite M06
-sudo -u discoveria /opt/discoveria-core/deploy/gcp-kvm/backup_restore.sh
+sudo -u discoveria /opt/discoveria/deploy/gcp-kvm/backup_restore.sh
 
 echo "=== Porte J3 validee ==="

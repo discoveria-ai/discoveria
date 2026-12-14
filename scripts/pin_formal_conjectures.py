@@ -22,7 +22,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from discoveria_core.fidelity_gate import check_lean_statement_fidelity, statement_sha256  # noqa: E402
+from discoveria.fidelity_gate import check_lean_statement_fidelity, statement_sha256  # noqa: E402
 
 OPEN_THEOREM_RE = re.compile(
     r"@\[category\s+research\s+open[^\]]*\]\s*(?:--[^\n]*\n\s*)*theorem\s+(erdos_(\d+)(?:\.[A-Za-z0-9_']+)*)\s*(.*?):=\s*by",

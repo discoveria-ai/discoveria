@@ -35,7 +35,7 @@ Notes marked private are timestamped by an independent qualified trust service, 
 
 ## 6. Day-1 Verifiability and Self-Annulling Clause
 
-The checker, the public test suite, the weekly queue log, the funding ledger, and this charter are public. Anyone can re-run the checks, including a mandatory negative test in which redefining addition fails closed (`python -m discoveria_core.cli negative-test`).
+The checker, the public test suite, the weekly queue log, the funding ledger, and this charter are public. Anyone can re-run the checks, including a mandatory negative test in which redefining addition fails closed (`python -m discoveria.cli negative-test`).
 
 This charter is void and every signatory is released if we take an AI-lab donation, run an ad, or sell early data access. The same applies if we name an AI as an author or unlock `"resolved"` without the named human check. Any signatory may demand a public correction within seven days.
 

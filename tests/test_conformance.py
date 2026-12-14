@@ -20,8 +20,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import discoveria_core as D  # noqa: E402
-from discoveria_core.store import ingest_batch, lease_claim, lease_progress  # noqa: E402
+import discoveria as D  # noqa: E402
+from discoveria.store import ingest_batch, lease_claim, lease_progress  # noqa: E402
 
 TESTS_DIR = pathlib.Path(__file__).resolve().parent
 REG = D.get_registry()

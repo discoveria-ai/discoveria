@@ -15,11 +15,11 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from discoveria_core.admission import AdmissionPolicy, WriteLevel
-from discoveria_core.canon import generate_keypair, sign_http_request
-from discoveria_core.cli import main as cli_main
-from discoveria_core.http_server import create_http_server
-from discoveria_core.store import DiscoverIAStore
+from discoveria.admission import AdmissionPolicy, WriteLevel
+from discoveria.canon import generate_keypair, sign_http_request
+from discoveria.cli import main as cli_main
+from discoveria.http_server import create_http_server
+from discoveria.store import DiscoverIAStore
 
 
 def _load_module(name: str, path: pathlib.Path):

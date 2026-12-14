@@ -16,12 +16,12 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from discoveria_core.admission import AdmissionPolicy, InvitedKey, WriteLevel
-from discoveria_core.canon import jcs, key_from_seed, sha256_hex, sign_http_request
-from discoveria_core.http_server import create_http_server
-from discoveria_core.merkle import verify_inclusion
-from discoveria_core.store import DiscoverIAStore
-from discoveria_core.t2_prospective import (
+from discoveria.admission import AdmissionPolicy, InvitedKey, WriteLevel
+from discoveria.canon import jcs, key_from_seed, sha256_hex, sign_http_request
+from discoveria.http_server import create_http_server
+from discoveria.merkle import verify_inclusion
+from discoveria.store import DiscoverIAStore
+from discoveria.t2_prospective import (
     FLUSIGHT_QUANTILES,
     betting_e_process,
     bounded_improvement,

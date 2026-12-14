@@ -28,8 +28,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import discoveria_core as D  # noqa: E402
-from discoveria_core.store import ingest_batch  # noqa: E402
+import discoveria as D  # noqa: E402
+from discoveria.store import ingest_batch  # noqa: E402
 
 
 def _free_port() -> int:
@@ -98,7 +98,7 @@ def run_phase_a_http_kill9(base_dir: pathlib.Path) -> dict[str, Any]:
             [
                 sys.executable,
                 "-m",
-                "discoveria_core.cli",
+                "discoveria.cli",
                 "serve",
                 "--host",
                 "127.0.0.1",

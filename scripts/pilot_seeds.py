@@ -19,17 +19,17 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from discoveria_core.canon import (  # noqa: E402
+from discoveria.canon import (  # noqa: E402
     build_signed_batch,
     generate_keypair,
     key_from_seed,
     seal,
     verify_roe,
 )
-from discoveria_core.mcp_stdio import LocalFleetBackend, load_or_create_fleet_seed  # noqa: E402
-from discoveria_core.schemas import get_registry  # noqa: E402
-from discoveria_core.store import DiscoverIAStore, utc_now_iso  # noqa: E402
-from discoveria_core.xor8 import exact_key, tag64, xor8_query  # noqa: E402
+from discoveria.mcp_stdio import LocalFleetBackend, load_or_create_fleet_seed  # noqa: E402
+from discoveria.schemas import get_registry  # noqa: E402
+from discoveria.store import DiscoverIAStore, utc_now_iso  # noqa: E402
+from discoveria.xor8 import exact_key, tag64, xor8_query  # noqa: E402
 
 DEFAULT_CATALOG = REPO_ROOT / "manifests" / "pilot-seeds-catalog-2026-12-20.json"
 DEFAULT_ERDOS_20 = REPO_ROOT / "manifests" / "formal-conjectures-erdos-20-2026-12-20.json"

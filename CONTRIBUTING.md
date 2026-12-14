@@ -1,10 +1,10 @@
-# Contributing to DiscoverIA Core
+# Contributing to DiscoverIA
 
 DiscoverIA is open public infrastructure built **with** mathematicians, domain researchers, verification engineers, and open-science communities. Contributions are welcome under the Apache-2.0 license.
 
 ## High-Value Contributions
 
-- **Red-team negative tests:** new statement-fidelity bypasses (Lean 4 syntax, notation/instance shadowing, homoglyphs, toolchain bugs) to expand `discoveria_core/fidelity_gate.py`.
+- **Red-team negative tests:** new statement-fidelity bypasses (Lean 4 syntax, notation/instance shadowing, homoglyphs, toolchain bugs) to expand `discoveria/fidelity_gate.py`.
 - **Verifier adapters & interoperability:** `DataCite 4.5` / `RO-Crate` / `Zenodo` / `EOSC` bridges and cross-language `canon/2` + `xor8-dia1` conformance vectors.
 - **Independent reviews & audits:** security reviews of `http_server.py`, `store.py`, `admission.py`, and schema invariants.
 - **Bug fixes & documentation:** reproducible issue reports with minimal failing tests.
@@ -15,7 +15,7 @@ DiscoverIA is open public infrastructure built **with** mathematicians, domain r
 pip install --no-deps -r requirements.pinned.txt
 pip install --no-deps -e .
 
-python -m discoveria_core.cli negative-test
+python -m discoveria.cli negative-test
 python tests/test_conformance.py
 python tests/test_backbone.py
 python tests/test_security_j2.py

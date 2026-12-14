@@ -66,7 +66,7 @@
           "commit": "3c10e38e4b506a3189d3edfd90da53aedf9fb60e",
           "attacks_count": 40,
           "clean_controls_count": 15,
-          "public_negative_test_cmd": "python -m discoveria_core.cli negative-test",
+          "public_negative_test_cmd": "python -m discoveria.cli negative-test",
           "status": "VERIFIED"
         }
       ]

@@ -310,7 +310,7 @@ class LocalFleetBackend:
         url = self.api_url + path
         hdrs = {
             "Accept": "application/octet-stream" if raw_response else "application/json",
-            "User-Agent": "DiscoverIA-MCP/0.2 (+https://github.com/discoveria-ai/discoveria-core)",
+            "User-Agent": "DiscoverIA-MCP/0.2 (+https://github.com/discoveria-ai/discoveria)",
         }
         if self.bearer_token:
             hdrs["Authorization"] = f"Bearer {self.bearer_token}"

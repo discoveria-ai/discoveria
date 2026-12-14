@@ -19,8 +19,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import discoveria_core as D  # noqa: E402
-from discoveria_core.http_server import create_http_server  # noqa: E402
+import discoveria as D  # noqa: E402
+from discoveria.http_server import create_http_server  # noqa: E402
 
 
 def _h(s: str) -> str:
@@ -409,7 +409,7 @@ def run_backbone_tests() -> tuple[int, int, list[str]]:
             ]
             stdin_payload = "\n".join(json.dumps(c) for c in rpc_calls) + "\n"
             proc = subprocess.run(
-                [sys.executable, "-m", "discoveria_core.mcp_stdio", "--api-url", base_url, "--key-file", str(mcp_key_file)],
+                [sys.executable, "-m", "discoveria.mcp_stdio", "--api-url", base_url, "--key-file", str(mcp_key_file)],
                 input=stdin_payload,
                 capture_output=True,
                 text=True,
@@ -436,15 +436,15 @@ def run_backbone_tests() -> tuple[int, int, list[str]]:
             cli_data = td_path / "cli-store"
             t_onb = time.perf_counter()
             r_join = subprocess.run(
-                [sys.executable, "-m", "discoveria_core.cli", "join", "--key-file", str(cli_key)],
+                [sys.executable, "-m", "discoveria.cli", "join", "--key-file", str(cli_key)],
                 capture_output=True, text=True, env=env, timeout=15,
             )
             r_cfg = subprocess.run(
-                [sys.executable, "-m", "discoveria_core.cli", "mcp-config", "--key-file", str(cli_key), "--data-dir", str(cli_data)],
+                [sys.executable, "-m", "discoveria.cli", "mcp-config", "--key-file", str(cli_key), "--data-dir", str(cli_data)],
                 capture_output=True, text=True, env=env, timeout=15,
             )
             r_chk = subprocess.run(
-                [sys.executable, "-m", "discoveria_core.cli", "check", "--key-file", str(cli_key), "--data-dir", str(cli_data)],
+                [sys.executable, "-m", "discoveria.cli", "check", "--key-file", str(cli_key), "--data-dir", str(cli_data)],
                 capture_output=True, text=True, env=env, timeout=15,
             )
             dt_onb = time.perf_counter() - t_onb

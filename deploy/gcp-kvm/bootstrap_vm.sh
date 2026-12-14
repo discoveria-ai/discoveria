@@ -6,11 +6,11 @@
 set -euo pipefail
 
 APP_USER="discoveria"
-APP_DIR="/opt/discoveria-core"
+APP_DIR="/opt/discoveria"
 DATA_DIR="/var/lib/discoveria"
 BACKUP_DIR="/var/backups/discoveria"
 CONF_DIR="/etc/discoveria"
-REPO_URL="${DISCOVERIA_REPO_URL:-https://github.com/discoveria-ai/discoveria-core.git}"
+REPO_URL="${DISCOVERIA_REPO_URL:-https://github.com/discoveria-ai/discoveria.git}"
 REPO_REF="${DISCOVERIA_REPO_REF:-main}"
 
 if [[ "${EUID}" -ne 0 ]]; then
@@ -62,7 +62,7 @@ chown -R "${APP_USER}:${APP_USER}" "${DATA_DIR}" "${BACKUP_DIR}"
 chown root:"${APP_USER}" "${CONF_DIR}"
 chmod 750 "${DATA_DIR}" "${BACKUP_DIR}" "${CONF_DIR}"
 
-echo "=== [4/8] Deploiement du depot discoveria-core ==="
+echo "=== [4/8] Deploiement du depot discoveria ==="
 if [[ ! -d "${APP_DIR}/.git" ]]; then
   git clone --branch "${REPO_REF}" --single-branch "${REPO_URL}" "${APP_DIR}"
 else
@@ -96,27 +96,27 @@ fi
 
 # Generation de la cle registrar locale si absente
 if [[ ! -f "${DATA_DIR}/registrar-key.json" ]]; then
-  sudo -u "${APP_USER}" "${APP_DIR}/.venv/bin/python" -m discoveria_core.cli join \
+  sudo -u "${APP_USER}" "${APP_DIR}/.venv/bin/python" -m discoveria.cli join \
     --key-file "${DATA_DIR}/registrar-key.json"
   chmod 600 "${DATA_DIR}/registrar-key.json"
 fi
 
-echo "=== [6/8] Service systemd discoveria-core ==="
-cp "${APP_DIR}/discoveria-core.service" /etc/systemd/system/discoveria-core.service
-chmod 644 /etc/systemd/system/discoveria-core.service
+echo "=== [6/8] Service systemd discoveria ==="
+cp "${APP_DIR}/discoveria.service" /etc/systemd/system/discoveria.service
+chmod 644 /etc/systemd/system/discoveria.service
 
 echo "=== [7/8] Timers systemd : sauvegarde horaire (M06) + watchdog ntfy 60s (D7/M13) ==="
 cat >/etc/systemd/system/discoveria-backup.service <<'EOF'
 [Unit]
 Description=DiscoverIA SQLite Hourly Backup and Restore Drill (M06)
-After=discoveria-core.service
+After=discoveria.service
 
 [Service]
 Type=oneshot
 User=discoveria
 Group=discoveria
 EnvironmentFile=-/etc/discoveria/ops.env
-ExecStart=/opt/discoveria-core/deploy/gcp-kvm/backup_restore.sh
+ExecStart=/opt/discoveria/deploy/gcp-kvm/backup_restore.sh
 EOF
 
 cat >/etc/systemd/system/discoveria-backup.timer <<'EOF'
@@ -135,14 +135,14 @@ EOF
 cat >/etc/systemd/system/discoveria-watchdog.service <<'EOF'
 [Unit]
 Description=DiscoverIA Emergency Watchdog and ntfy Phone Alert (D7/M13)
-After=discoveria-core.service
+After=discoveria.service
 
 [Service]
 Type=oneshot
 User=discoveria
 Group=discoveria
 EnvironmentFile=-/etc/discoveria/ops.env
-ExecStart=/opt/discoveria-core/.venv/bin/python /opt/discoveria-core/deploy/gcp-kvm/watchdog_ntfy.py
+ExecStart=/opt/discoveria/.venv/bin/python /opt/discoveria/deploy/gcp-kvm/watchdog_ntfy.py
 EOF
 
 cat >/etc/systemd/system/discoveria-watchdog.timer <<'EOF'
@@ -161,7 +161,7 @@ EOF
 chmod +x "${APP_DIR}/deploy/gcp-kvm/backup_restore.sh" "${APP_DIR}/deploy/gcp-kvm/switch_level.sh"
 
 systemctl daemon-reload
-systemctl enable --now discoveria-core.service
+systemctl enable --now discoveria.service
 systemctl enable --now discoveria-backup.timer
 systemctl enable --now discoveria-watchdog.timer
 
@@ -181,6 +181,6 @@ curl -fsS http://127.0.0.1:8787/healthz && echo ""
 echo "Actions operateur restantes :"
 echo "  1. Renseigner /etc/discoveria/ops.env (NTFY_URL + topic secret)."
 echo "  2. Tester l'alerte telephone reelle (M13) :"
-echo "     sudo -u discoveria bash -c 'set -a; source /etc/discoveria/ops.env; /opt/discoveria-core/.venv/bin/python /opt/discoveria-core/deploy/gcp-kvm/watchdog_ntfy.py --test-alert'"
+echo "     sudo -u discoveria bash -c 'set -a; source /etc/discoveria/ops.env; /opt/discoveria/.venv/bin/python /opt/discoveria/deploy/gcp-kvm/watchdog_ntfy.py --test-alert'"
 echo "  3. Connecter le tunnel sortant Cloudflare (api.discoveria.ai -> http://127.0.0.1:8787) :"
 echo "     sudo cloudflared service install <TOKEN_TUNNEL_CLOUDFLARE>"
