@@ -59,6 +59,7 @@ if ! id -u "${APP_USER}" >/dev/null 2>&1; then
 fi
 mkdir -p "${APP_DIR}" "${DATA_DIR}/store" "${BACKUP_DIR}" "${CONF_DIR}"
 chown -R "${APP_USER}:${APP_USER}" "${DATA_DIR}" "${BACKUP_DIR}"
+chown root:"${APP_USER}" "${CONF_DIR}"
 chmod 750 "${DATA_DIR}" "${BACKUP_DIR}" "${CONF_DIR}"
 
 echo "=== [4/8] Deploiement du depot discoveria-core ==="
