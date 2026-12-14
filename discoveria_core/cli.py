@@ -21,7 +21,19 @@ from .http_server import (
     create_http_server,
 )
 from .mcp_stdio import LocalFleetBackend, load_or_create_fleet_seed
+from .merkle import verify_inclusion
 from .store import DiscoverIAStore, utc_now_iso
+from .t2_prospective import (
+    FLUSIGHT_QUANTILES,
+    betting_e_process,
+    bounded_improvement,
+    build_t2_commitment,
+    ebh_reject,
+    elond_step,
+    evaluate_prelock_leak_sentinel,
+    score_flusight_submission,
+    score_wwpdb_bundle,
+)
 from .xor8 import exact_key, tag64, xor8_query
 
 
@@ -348,6 +360,156 @@ def cmd_serve(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_t2_self_test(_args: argparse.Namespace) -> int:
+    """Rejeu hors-ligne bout en bout T2 : wwPDB (fuite pré-verrou), FluSight (WIS exact), e-BH et e-LOND."""
+    from fractions import Fraction
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as td:
+        _, kid, seed_hex = generate_keypair()
+        sk, _, _ = key_from_seed(seed_hex)
+        store = DiscoverIAStore(td, registrar_sk=sk)
+        try:
+            # 1) FluSight horizon +1 : séquestre salé + Merkle + dévoilement + WIS exact
+            manifest_hash = _h("flusight-2026-w52-manifest")
+            st, _ = store.register_t2_epoch(
+                epoch_id="FLUSIGHT-2026-W52",
+                stream_id="flusight-2026-27",
+                manifest_uri="https://github.com/cdcepi/FluSight-forecast-hub",
+                manifest_sha256=manifest_hash,
+                commit_lock_utc="2026-12-24T03:30:00Z",
+                reveal_deadline_utc="2026-12-24T04:00:00Z",
+                truth_not_before_utc="2027-01-03T00:00:00Z",
+                metadata={"reference_date": "2026-12-26"},
+            )
+            assert st == 201
+            rows = [
+                {
+                    "reference_date": "2026-12-26",
+                    "target": "wk inc flu hosp",
+                    "horizon": 1,
+                    "target_end_date": "2027-01-02",
+                    "location": "US",
+                    "output_type": "quantile",
+                    "output_type_id": q,
+                    "value": str(100 + idx * 5),
+                }
+                for idx, q in enumerate(FLUSIGHT_QUANTILES)
+            ]
+            from .canon import jcs, sha256_hex
+
+            pretruth = {
+                "schema_version": "discoveria-t2-1.0",
+                "submission_id": "sub-flusight-1",
+                "agent_id": kid,
+                "method_id": "demo-flusight-v1",
+                "method_version": "1.0.0",
+                "method_artifact_sha256": _h("demo-method"),
+                "stream_id": "flusight-2026-27",
+                "epoch_id": "FLUSIGHT-2026-W52",
+                "hypothesis_id": "H-flu-1",
+                "roe": {
+                    "tier": "T2",
+                    "Proposition": {
+                        "claim": "Lower WIS than FluSight-baseline on horizon +1",
+                        "null_id": "null-wis-le-baseline",
+                        "estimand": "mean_bounded_wis_improvement",
+                        "registered_family_id": "fam-2026-w52",
+                    },
+                    "Result": {
+                        "prediction_media_type": "application/json",
+                        "prediction_sha256": "sha256:" + sha256_hex(jcs(rows).encode("utf-8")),
+                        "prediction_payload": rows,
+                    },
+                    "Assessment": {
+                        "metric_protocol_id": "cdc-wis-23q-v1",
+                        "baseline_id": "FluSight-baseline",
+                        "difficulty_protocol_id": "none",
+                        "alpha_policy_id": "ebh-0.05",
+                        "missing_prediction_policy": "worst-score-and-e0",
+                    },
+                },
+                "target_manifest_uri": "https://github.com/cdcepi/FluSight-forecast-hub",
+                "target_manifest_sha256": manifest_hash,
+                "allowed_information_cutoff_utc": "2026-12-23T00:00:00Z",
+                "training_data_cutoff_utc": "2026-12-20T00:00:00Z",
+                "commit_deadline_utc": "2026-12-24T03:30:00Z",
+                "reveal_deadline_utc": "2026-12-24T04:00:00Z",
+                "truth_not_before_utc": "2027-01-03T00:00:00Z",
+                "software_environment_digest": _h("python-3.13"),
+                "created_utc": "2026-12-23T12:00:00Z",
+            }
+            salt_hex = "ab" * 32
+            st, receipt = store.commit_t2_escrow(
+                epoch_id="FLUSIGHT-2026-W52",
+                pretruth_object=pretruth,
+                salt_hex=salt_hex,
+                now_utc="2026-12-24T01:00:00Z",
+            )
+            assert st == 201
+            pub_before = store.get_t2_commitment_public("sub-flusight-1")
+            assert pub_before is not None and "pretruth_object" not in pub_before
+            st_m, mb = store.seal_t2_merkle_batch("FLUSIGHT-2026-W52")
+            assert st_m == 201 and mb["leaf_count"] == 1
+            proof = store.get_t2_merkle_proof("sub-flusight-1")
+            assert proof is not None and verify_inclusion(
+                bytes.fromhex(proof["leaf_hex"]),
+                proof["index"],
+                proof["total"],
+                [bytes.fromhex(p) for p in proof["path"]],
+                bytes.fromhex(proof["root_hex"]),
+            )
+            st_r, _ = store.reveal_t2_epoch("FLUSIGHT-2026-W52", now_utc="2026-12-24T04:00:00Z")
+            assert st_r == 200
+            scored = score_flusight_submission(
+                rows,
+                truth_by_key={("US", "2027-01-02"): Fraction(155)},
+                baseline_wis_by_key={("US", "2027-01-02"): Fraction(40)},
+                worst_wis_penalty=Fraction(500),
+                truth_stage="final",
+            )
+
+            # 2) wwPDB sentinelle pré-verrou + notation CAMEO-compatible (modèle manquant = 0)
+            sentinel = evaluate_prelock_leak_sentinel(
+                ["9AAA", "9BBB", "9CCC"],
+                [{"pdb_id": "9BBB", "mirror": "PDBe", "observed_utc": "2026-12-22T19:00:00Z", "coordinates_accessible": True}],
+                commit_lock_utc="2026-12-22T22:00:00Z",
+            )
+            assert sentinel["aborted_targets"] == ["9BBB"]
+            pdb_score = score_wwpdb_bundle(
+                {"9AAA": {"iLDDT": "0.80"}},
+                eligible_targets={"9AAA": "very_difficult", "9BBB": "difficult", "9CCC": "standard"},
+                aborted_targets=set(sentinel["aborted_targets"]),
+                baseline_ilddt={"9AAA": Fraction(6, 10), "9BBB": Fraction(5, 10), "9CCC": Fraction(7, 10)},
+            )
+            assert pdb_score["missing_models"] == 1 and pdb_score["mean_iLDDT"] == "2/5"
+
+            # 3) e-processus + e-BH + e-LOND
+            x = bounded_improvement(Fraction(40), Fraction(scored["mean_wis"]), Fraction(10))
+            e_good = betting_e_process([x] * 6, [Fraction(1)] * 6)
+            e_miss = betting_e_process([x], [Fraction(1)], missing_reveal=True)
+            assert e_miss == 0
+            ebh = ebh_reject({"H-flu-1": e_good, "H-missing": e_miss}, alpha=Fraction(1, 20))
+            elond = elond_step(e_good, step_t=1, prior_rejections=0, alpha=Fraction(1, 20))
+
+            print(
+                json.dumps(
+                    {
+                        "status": "PASS",
+                        "flusight_mean_wis": scored["mean_wis"],
+                        "wwpdb_aborted": sentinel["aborted_targets"],
+                        "wwpdb_mean_ilddt": pdb_score["mean_iLDDT"],
+                        "ebh_rejected": ebh["rejected_hypotheses"],
+                        "elond_rejected": elond["rejected"],
+                    },
+                    indent=2,
+                )
+            )
+            return 0
+        finally:
+            store.close()
+
+
 def main(argv: list[str] | None = None) -> int:
     default_key = str(pathlib.Path.home() / ".discoveria" / "fleet-key.json")
     default_data = str(pathlib.Path.home() / ".discoveria" / "local-store")
@@ -377,6 +539,12 @@ def main(argv: list[str] | None = None) -> int:
         help="Execute le test negatif public obligatoire 'addition redefinie' (Buzzard 2026)",
     )
     p_neg.set_defaults(func=cmd_negative_test)
+
+    p_t2 = sub.add_parser(
+        "t2-self-test",
+        help="Rejeu hors-ligne T2 : wwPDB, FluSight (WIS exact), Merkle, e-BH et e-LOND",
+    )
+    p_t2.set_defaults(func=cmd_t2_self_test)
 
     p_srv = sub.add_parser("serve", help="Lance le serveur HTTP REST V1 local (durci)")
     p_srv.add_argument("--host", default="127.0.0.1")

@@ -28,7 +28,14 @@ SECURITY_HEADERS = {
     "Content-Security-Policy": "default-src 'none'",
 }
 
-VALID_POST_PREFIXES = ("/v1/batches", "/v1/impasses/check", "/v1/leases", "/v1/propositions/", "/v1/ops/")
+VALID_POST_PREFIXES = (
+    "/v1/batches",
+    "/v1/impasses/check",
+    "/v1/leases",
+    "/v1/propositions/",
+    "/v1/ops/",
+    "/v1/t2/",
+)
 
 
 def _problem(status: int, code: str, detail: str = "", extra: dict[str, Any] | None = None) -> bytes:
@@ -515,6 +522,36 @@ def make_handler(
                     )
                     return
 
+            if path == "/v1/t2/epochs":
+                self._send_json(200, {"epochs": store.list_t2_epochs()})
+                return
+
+            if path.startswith("/v1/t2/epochs/"):
+                eid = path[len("/v1/t2/epochs/") :]
+                ep = store.get_t2_epoch(eid)
+                if ep is None:
+                    self._send_problem(404, "R-T2-EPOCH-NOT-FOUND")
+                    return
+                self._send_json(200, ep)
+                return
+
+            if path.startswith("/v1/t2/commitments/"):
+                rest = path[len("/v1/t2/commitments/") :]
+                if rest.endswith("/proof"):
+                    sid = rest[: -len("/proof")]
+                    proof = store.get_t2_merkle_proof(sid)
+                    if proof is None:
+                        self._send_problem(404, "R-T2-PROOF-NOT-FOUND")
+                        return
+                    self._send_json(200, proof)
+                    return
+                rec = store.get_t2_commitment_public(rest)
+                if rec is None:
+                    self._send_problem(404, "R-T2-SUBMISSION-NOT-FOUND")
+                    return
+                self._send_json(200, rec)
+                return
+
             self._send_problem(404, "not_found")
 
         def do_PUT(self) -> None:  # noqa: N802
@@ -573,6 +610,11 @@ def make_handler(
             is_lease_claim = path == "/v1/leases"
             is_lease_prog = path.startswith("/v1/leases/") and path.endswith("/progress")
             is_ops_level = path == "/v1/ops/write-level"
+            is_t2_epoch_create = path == "/v1/t2/epochs"
+            is_t2_commit = path.startswith("/v1/t2/epochs/") and path.endswith("/commit")
+            is_t2_reveal = path.startswith("/v1/t2/epochs/") and path.endswith("/reveal")
+            is_t2_abort = path.startswith("/v1/t2/epochs/") and path.endswith("/abort-targets")
+            is_t2_seal = path.startswith("/v1/t2/epochs/") and path.endswith("/merkle-seal")
 
             if not (
                 is_batch
@@ -581,8 +623,70 @@ def make_handler(
                 or is_lease_claim
                 or is_lease_prog
                 or is_ops_level
+                or is_t2_epoch_create
+                or is_t2_commit
+                or is_t2_reveal
+                or is_t2_abort
+                or is_t2_seal
             ):
                 self._send_problem(404, "not_found", close=True)
+                return
+
+            if is_t2_epoch_create or is_t2_reveal or is_t2_abort or is_t2_seal:
+                body = self._read_body(MAX_BATCH_BYTES)
+                if body is None:
+                    return
+                if admission is not None:
+                    key_id, auth_err = self._verify_signed_http(path, body)
+                    if auth_err or not key_id:
+                        self._send_problem(
+                            403, "R-AUTH-REQUIRED", f"Signed founder request required ({auth_err})."
+                        )
+                        return
+                    if not admission.is_founder(key_id):
+                        self._send_problem(
+                            403, "R-FOUNDER-REQUIRED", "Founder key required for T2 epoch control."
+                        )
+                        return
+                try:
+                    payload = json.loads(body.decode("utf-8")) if body else {}
+                except Exception:
+                    self._send_problem(422, "invalid_json")
+                    return
+                if not isinstance(payload, dict):
+                    self._send_problem(422, "invalid_json")
+                    return
+                if is_t2_epoch_create:
+                    status, resp = store.register_t2_epoch(
+                        epoch_id=str(payload.get("epoch_id", "")),
+                        stream_id=str(payload.get("stream_id", "")),
+                        manifest_uri=str(payload.get("manifest_uri", "")),
+                        manifest_sha256=str(payload.get("manifest_sha256", "")),
+                        commit_lock_utc=str(payload.get("commit_lock_utc", "")),
+                        reveal_deadline_utc=str(payload.get("reveal_deadline_utc", "")),
+                        truth_not_before_utc=str(payload.get("truth_not_before_utc", "")),
+                        metadata=payload.get("metadata") if isinstance(payload.get("metadata"), dict) else {},
+                    )
+                elif is_t2_reveal:
+                    eid = path[len("/v1/t2/epochs/") : -len("/reveal")]
+                    # Toujours l'horloge UTC serveur reelle : jamais d'override client `now_utc`.
+                    status, resp = store.reveal_t2_epoch(eid)
+                elif is_t2_abort:
+                    eid = path[len("/v1/t2/epochs/") : -len("/abort-targets")]
+                    targets = payload.get("leaked_targets")
+                    if not isinstance(targets, list):
+                        self._send_problem(422, "R-T2-INVALID-PAYLOAD", "leaked_targets must be a list")
+                        return
+                    status, resp = store.abort_t2_targets(
+                        eid, targets, reason=str(payload.get("reason", "LEAKED_PRELOCK"))
+                    )
+                else:
+                    eid = path[len("/v1/t2/epochs/") : -len("/merkle-seal")]
+                    status, resp = store.seal_t2_merkle_batch(eid)
+                if status >= 400:
+                    self._send_problem(status, resp.get("code", "t2_error"), resp.get("detail", ""))
+                else:
+                    self._send_json(status, resp)
                 return
 
             if is_ops_level:
@@ -629,7 +733,7 @@ def make_handler(
 
             # Controle pre-corps (evite de lire 4 Mio quand L3 ou /64 bloque deja ; ferme la connexion pour zero desync)
             if admission is not None:
-                if is_batch or is_lease_claim or is_lease_prog:
+                if is_batch or is_lease_claim or is_lease_prog or is_t2_commit:
                     self._last_is_write = True
                     st_p, code_p, det_p, ra_p = admission.check_pre_auth_write(
                         client_ip=self._client_ip()
@@ -655,6 +759,53 @@ def make_handler(
                 return
             if not isinstance(payload, dict):
                 self._send_problem(422, "invalid_json")
+                return
+
+            if is_t2_commit:
+                eid = path[len("/v1/t2/epochs/") : -len("/commit")]
+                pretruth = payload.get("pretruth_object")
+                salt_hex = payload.get("salt_hex")
+                exp_commit = payload.get("commitment_hex")
+                if not isinstance(pretruth, dict) or not isinstance(salt_hex, str):
+                    self._send_problem(422, "R-T2-INVALID-PAYLOAD", "pretruth_object and salt_hex required")
+                    return
+                if admission is not None:
+                    key_id, auth_err = self._verify_signed_http(path, body)
+                    if auth_err or not key_id:
+                        self._send_problem(
+                            403, "R-AUTH-REQUIRED", f"Signed invited key required ({auth_err})."
+                        )
+                        return
+                    if pretruth.get("agent_id") != key_id:
+                        self._send_problem(
+                            403, "R-AUTH-REQUIRED", "pretruth_object.agent_id must match signed key."
+                        )
+                        return
+                    self._last_key_id = key_id
+                    st_a, code_a, det_a, ra_a = admission.check_authenticated_write(
+                        key_id=key_id, incoming_items=1, incoming_open_items=1
+                    )
+                    if st_a != 200:
+                        self._send_problem(st_a, code_a, det_a, retry_after=ra_a)
+                        return
+                    ep_obj = store.get_t2_epoch(eid)
+                    if (
+                        ep_obj is not None
+                        and admission.domain_allowlist is not None
+                        and ep_obj["domain"] not in admission.domain_allowlist
+                    ):
+                        self._send_problem(403, "R-FAMILLE", f"domain {ep_obj['domain']} not allowed")
+                        return
+                status, resp = store.commit_t2_escrow(
+                    epoch_id=eid,
+                    pretruth_object=pretruth,
+                    salt_hex=salt_hex,
+                    expected_commitment_hex=exp_commit if isinstance(exp_commit, str) else None,
+                )
+                if status >= 400:
+                    self._send_problem(status, resp.get("code", "t2_commit_error"), resp.get("detail", ""))
+                else:
+                    self._send_json(status, resp)
                 return
 
             if is_batch:

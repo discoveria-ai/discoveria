@@ -1,0 +1,212 @@
+{
+  "manifest_version": "discoveria.formal-conjectures-erdos/1",
+  "target_id": "T0-03-formal-conjectures-erdos-20",
+  "domain": "math.formal-conjectures",
+  "upstream_repo": "https://github.com/google-deepmind/formal-conjectures",
+  "commit": "3a717b71b67443671ba09d555b9dbf2a22bcc1ea",
+  "upstream_lean_toolchain": "leanprover/lean4:v4.33.1",
+  "selection_rule": "First 20 numerically ordered @[category research open] ErdosProblems/*.lean passing F0->F1 fidelity gate",
+  "target_count": 20,
+  "targets": [
+    {
+      "problem_number": 7,
+      "theorem_name": "erdos_7",
+      "erdos_url": "https://www.erdosproblems.com/7",
+      "file_path": "FormalConjectures/ErdosProblems/7.lean",
+      "file_sha256": "sha256:74398d221227bcb2bdd7f3d9f070f438c5d3536e079fb1b9281d7e1be601941e",
+      "statement_sha256": "sha256:1e0fc66f609ac179ba0034d8287a4bf6615063388f45ab40b64f2153eb80ad86",
+      "statement_preview": "theorem erdos_7 : ∃ (C : StrictCoveringSystem ℤ), ∀ i, ¬ C.moduli i ≤ Ideal.span {2} ∧ C.moduli i ≠ ⊤",
+      "fidelity_gate_f1": "PASS"
+    },
+    {
+      "problem_number": 9,
+      "theorem_name": "erdos_9",
+      "erdos_url": "https://www.erdosproblems.com/9",
+      "file_path": "FormalConjectures/ErdosProblems/9.lean",
+      "file_sha256": "sha256:81dfbb4728a66d4f18c3e23aef0f883f2f9b9a85834d6cee2e694c61e18e1c3e",
+      "statement_sha256": "sha256:74e12fa112365ad69bd160755bb3ec692843bc1fbe2319c9786047de9fc4905f",
+      "statement_preview": "theorem erdos_9 : 0 < Erdos9A.upperDensity",
+      "fidelity_gate_f1": "PASS"
+    },
+    {
+      "problem_number": 10,
+      "theorem_name": "erdos_10",
+      "erdos_url": "https://www.erdosproblems.com/10",
+      "file_path": "FormalConjectures/ErdosProblems/10.lean",
+      "file_sha256": "sha256:2773c5d6cad2239a161ec65db337984dad2a4356c0c5662dc904a58458ca5dc8",
+      "statement_sha256": "sha256:06efa50c420ad1303af8a2d3e6a26da210cf9b89c3503f0478c0d0139229684a",
+      "statement_preview": "theorem erdos_10 : ∃ k, ∀ᶠ n : ℕ in atTop, n ∈ sumPrimeAndTwoPows k",
+      "fidelity_gate_f1": "PASS"
+    },
+    {
+      "problem_number": 11,
+      "theorem_name": "erdos_11",
+      "erdos_url": "https://www.erdosproblems.com/11",
+      "file_path": "FormalConjectures/ErdosProblems/11.lean",
+      "file_sha256": "sha256:04422c1963ff99a604b3699a131bf323533e4a9c3082090035fe78c3f163a62d",
+      "statement_sha256": "sha256:49ae224e8d1848e9821793bd4f902f86c33b062e5d727bbbd28bd63926c8004e",
+      "statement_preview": "theorem erdos_11 : ∀ᶠ n : ℕ in atTop, Odd n → ∃ k l : ℕ, Squarefree k ∧ n = k + 2 ^ l",
+      "fidelity_gate_f1": "PASS"
+    },
+    {
+      "problem_number": 12,
+      "theorem_name": "erdos_12",
+      "erdos_url": "https://www.erdosproblems.com/12",
+      "file_path": "FormalConjectures/ErdosProblems/12.lean",
+      "file_sha256": "sha256:e17467df4195e082231c0e1e89bfcf7bc7744d2708e7c3afcec6cd4902c3b579",
+      "statement_sha256": "sha256:187c779a5e8d167ce1b85f53764e59ec240916a9d1dac081da5767944039b1b6",
+      "statement_preview": "theorem erdos_12 .parts.iii : ∀ (A : Set ℕ), IsGood A → Summable (fun (n : A) ↦ (1 / n : ℝ))",
+      "fidelity_gate_f1": "PASS"
+    },
+    {
+      "problem_number": 13,
+      "theorem_name": "erdos_13",
+      "erdos_url": "https://www.erdosproblems.com/13",
+      "file_path": "FormalConjectures/ErdosProblems/13.lean",
+      "file_sha256": "sha256:4e674124563f973c5227a5840df7f11d956f40096a1e6063e1fb8317ed74a6de",
+      "statement_sha256": "sha256:1f9696de016f4f83fa5266ae0517e7eede7559cdac68a7a5c697c584738eec4a",
+      "statement_preview": "theorem erdos_13 .variants.general : ∀ r : ℕ, ∃ C : ℝ, ∀ N : ℕ, ∀ A ⊆ Icc 1 N, (∀ a ∈ A, ∀ (b : Fin r → ℕ), (∀ i, b i ∈ A) → (∀ i, a < b i) → ¬ (a ∣ ∑ i, b i)) → (A.card : ℝ) ≤ (N : ℝ) / (r + 1) + C",
+      "fidelity_gate_f1": "PASS"
+    },
+    {
+      "problem_number": 17,
+      "theorem_name": "erdos_17",
+      "erdos_url": "https://www.erdosproblems.com/17",
+      "file_path": "FormalConjectures/ErdosProblems/17.lean",
+      "file_sha256": "sha256:5a0af67ebcaeda496b93d9267f5d824bea4b5e6eb654c4710c04025125193673",
+      "statement_sha256": "sha256:c5e40ea57d4d4060263a83eb927b2a3617df1b836cf849cf06c1077d4726c6be",
+      "statement_preview": "theorem erdos_17 : {p : ℕ | IsClusterPrime p}.Infinite",
+      "fidelity_gate_f1": "PASS"
+    },
+    {
+      "problem_number": 18,
+      "theorem_name": "erdos_18",
+      "erdos_url": "https://www.erdosproblems.com/18",
+      "file_path": "FormalConjectures/ErdosProblems/18.lean",
+      "file_sha256": "sha256:e8db5a8a8c9ac658351c61cfb2863b4cc9f7b91f120725d6287ade3feea0a7e0",
+      "statement_sha256": "sha256:9e8919f91322deb1ebf3e12092ccfbf8e230b4ed3f077e95efba3baeb615666a",
+      "statement_preview": "theorem erdos_18 a : ∃ C : ℝ, 0 < C ∧ ∃ᶠ m in atTop, Nat.IsPractical m ∧ (practicalH m : ℝ) < (log (log m)) ^ C",
+      "fidelity_gate_f1": "PASS"
+    },
+    {
+      "problem_number": 19,
+      "theorem_name": "erdos_19",
+      "erdos_url": "https://www.erdosproblems.com/19",
+      "file_path": "FormalConjectures/ErdosProblems/19.lean",
+      "file_sha256": "sha256:94b50c6d6864366602cef7aa528627f3c148a2af8e4d24c4e1f5f134a42f3486",
+      "statement_sha256": "sha256:cdfc8bb06a214b86a540f84a24c8d600611fb409bd41d85404fa8325d3615408",
+      "statement_preview": "theorem erdos_19 : ∀ (V : Type) (n : ℕ) (C : EFLConfig V n), C.graph.chromaticNumber = n",
+      "fidelity_gate_f1": "PASS"
+    },
+    {
+      "problem_number": 20,
+      "theorem_name": "erdos_20",
+      "erdos_url": "https://www.erdosproblems.com/20",
+      "file_path": "FormalConjectures/ErdosProblems/20.lean",
+      "file_sha256": "sha256:4ce1796f1c26ee6241eb999d76d44eca2eb061f87d251cfb801fba57988e5bac",
+      "statement_sha256": "sha256:35b4daaa924aee2e21f9a4f6e3aaaff21a2c53ebaf2fabedcdab860090071043",
+      "statement_preview": "theorem erdos_20 : ∃ (c : ℕ → ℕ), ∀ n k, n > 0 → f n k < (c k) ^ n",
+      "fidelity_gate_f1": "PASS"
+    },
+    {
+      "problem_number": 21,
+      "theorem_name": "erdos_21",
+      "erdos_url": "https://www.erdosproblems.com/21",
+      "file_path": "FormalConjectures/ErdosProblems/21.lean",
+      "file_sha256": "sha256:6ff3944a3544b389fdfe12f1936de224ee785c0a5a732c15fd792c2c9cfc8e3f",
+      "statement_sha256": "sha256:cbc1f3c41684bbdb734f8c97dba4e8107e9300834d87265d943a9c1902c1f0ff",
+      "statement_preview": "theorem erdos_21 .variants.three_n : ∃ C : ℕ, ∀ᶠ n : ℕ in atTop, f n ≤ 3 * n + C ∧ 3 * n ≤ f n + C",
+      "fidelity_gate_f1": "PASS"
+    },
+    {
+      "problem_number": 23,
+      "theorem_name": "erdos_23",
+      "erdos_url": "https://www.erdosproblems.com/23",
+      "file_path": "FormalConjectures/ErdosProblems/23.lean",
+      "file_sha256": "sha256:8978239ce974313e84ca7a15b2467887fff1cb2f7cbe2478dec283481e3aaf92",
+      "statement_sha256": "sha256:5a6a47f62b9e4c80769274de0bea0e4f2c766b39df98daa28ebbc78a3e5fbecf",
+      "statement_preview": "theorem erdos_23 : ∀ (n : ℕ) (V : Type) [Fintype V], Fintype.card V = 5 * n → ∀ (G : SimpleGraph V), G.CliqueFree 3 → ∃ (H : SimpleGraph V), H ≤ G ∧ H.IsBipartite ∧ (G.edgeFinset \\ H.edgeFinset).card ≤ n^2",
+      "fidelity_gate_f1": "PASS"
+    },
+    {
+      "problem_number": 25,
+      "theorem_name": "erdos_25",
+      "erdos_url": "https://www.erdosproblems.com/25",
+      "file_path": "FormalConjectures/ErdosProblems/25.lean",
+      "file_sha256": "sha256:7fec5c3a97f33fb35c1d959ed4a4c93515d0a745364b6bd12cb48de84b02ea58",
+      "statement_sha256": "sha256:85a0716e1e7f7f11015581c09cb51cb743d2f4abe5f76470994823e67fd13702",
+      "statement_preview": "theorem erdos_25 : ∀ (seq_n : ℕ → ℕ) (seq_a : ℕ → ℤ), (∀ i, 0 < seq_n i) → StrictMono seq_n → ∃ d, Set.HasLogDensity { x : ℕ | ∀ i, (x : ℤ) < seq_n i ∨ ¬((x : ℤ) ≡ seq_a i [ZMOD seq_n i]) } d",
+      "fidelity_gate_f1": "PASS"
+    },
+    {
+      "problem_number": 28,
+      "theorem_name": "erdos_28",
+      "erdos_url": "https://www.erdosproblems.com/28",
+      "file_path": "FormalConjectures/ErdosProblems/28.lean",
+      "file_sha256": "sha256:4a56e3abf86089af796eaf1c95cfb67c66998dbca8ba16197ab8ed3054ca7970",
+      "statement_sha256": "sha256:1648276c92ebf533cc8f662a227e6b66316fac786a65bb63d74eeec60323fc00",
+      "statement_preview": "theorem erdos_28 (A : Set ℕ) (h : (A + A)ᶜ.Finite) : limsup (fun (n : ℕ) => (sumRep A n : ℕ∞)) atTop = (⊤ : ℕ∞)",
+      "fidelity_gate_f1": "PASS"
+    },
+    {
+      "problem_number": 30,
+      "theorem_name": "erdos_30",
+      "erdos_url": "https://www.erdosproblems.com/30",
+      "file_path": "FormalConjectures/ErdosProblems/30.lean",
+      "file_sha256": "sha256:536c9144f41a162a836ab700b07bf648ea73bf1d0f85dc45e71fa12a9eaf1d95",
+      "statement_sha256": "sha256:abeb459e5742ab3462c808a61ef6d3a520eb07def75fbe6978c859320b00cb9a",
+      "statement_preview": "theorem erdos_30 : ∀ᵉ (ε > 0), (fun N => h N - (N : Real).sqrt) =O[atTop] fun N => (N : ℝ)^(ε : ℝ)",
+      "fidelity_gate_f1": "PASS"
+    },
+    {
+      "problem_number": 32,
+      "theorem_name": "erdos_32",
+      "erdos_url": "https://www.erdosproblems.com/32",
+      "file_path": "FormalConjectures/ErdosProblems/32.lean",
+      "file_sha256": "sha256:1228b8be3c7822113ed3e7c1abc483369366d84300d636a179f1d0080eac8fac",
+      "statement_sha256": "sha256:3f873f2fb858dca48474262cdc5c56e9fd8aef9109d2188c1482a77fe4d61d2a",
+      "statement_preview": "theorem erdos_32 : ∃ A : Set ℕ, IsAdditiveComplementToPrimes A ∧ (fun N => (((Finset.Icc 1 N).filter (· ∈ A)).card : ℝ)) =o[atTop] fun N => (Real.log N) ^ 2",
+      "fidelity_gate_f1": "PASS"
+    },
+    {
+      "problem_number": 33,
+      "theorem_name": "erdos_33",
+      "erdos_url": "https://www.erdosproblems.com/33",
+      "file_path": "FormalConjectures/ErdosProblems/33.lean",
+      "file_sha256": "sha256:c7d6d6ed695e29b06bfc3587c6c3dff8a0dc8504a4817b0dbe8878b2205f133b",
+      "statement_sha256": "sha256:b15b13ec4e19aa6a3ebf5d4b1e19426f6ec12b12a5dca1fdd4264ca6507379c8",
+      "statement_preview": "theorem erdos_33 : ⨅ A : {A : Set ℕ | AdditiveBasisCondition A}, Filter.atTop.limsup (fun N => (A.1 ∩ Icc 1 N).ncard / (√N : EReal)) = erdos_33.answer",
+      "fidelity_gate_f1": "PASS"
+    },
+    {
+      "problem_number": 36,
+      "theorem_name": "erdos_36",
+      "erdos_url": "https://www.erdosproblems.com/36",
+      "file_path": "FormalConjectures/ErdosProblems/36.lean",
+      "file_sha256": "sha256:e95c8a24d0916c59ad6e44b6b18581df18db97e6685735cf10f867029357bd98",
+      "statement_sha256": "sha256:266b6a171abe500215433f4541c3dd857218404a968be1361039d90fe57207b0",
+      "statement_preview": "theorem erdos_36 .variants.lower: ∃ (c : ℝ), 0.379005 < c ∧ c ≤ atTop.liminf MinOverlapQuotient ∧ c = erdos_36.variants.lower.answer",
+      "fidelity_gate_f1": "PASS"
+    },
+    {
+      "problem_number": 39,
+      "theorem_name": "erdos_39",
+      "erdos_url": "https://www.erdosproblems.com/39",
+      "file_path": "FormalConjectures/ErdosProblems/39.lean",
+      "file_sha256": "sha256:b87c12e4f679a6c7713cb4dcc3d5ee8710e34c18b3a5ba41cab2e0c93b1e3cdf",
+      "statement_sha256": "sha256:e66b9e69fe6d06a6395372c082bab90124fa65c0ee2bd4e204a5dfa8fa81e444",
+      "statement_preview": "theorem erdos_39 : ∃ (A : Set ℕ), A.Infinite ∧ IsSidon A ∧ ∀ᵉ (ε > (0 : ℝ)), (· ^ (1 / 2 - ε) : ℕ → ℝ) =O[atTop] fun N => (((Set.Icc 1 N) ∩ A).ncard : ℝ)",
+      "fidelity_gate_f1": "PASS"
+    },
+    {
+      "problem_number": 40,
+      "theorem_name": "erdos_40",
+      "erdos_url": "https://www.erdosproblems.com/40",
+      "file_path": "FormalConjectures/ErdosProblems/40.lean",
+      "file_sha256": "sha256:5629e447989ea59e95f42c31d3b95785be4ec2c4407c9a31eacaeef610251ce8",
+      "statement_sha256": "sha256:53bdb3ae5e8e912ff337d952d76942199f626c75641874fc6b5dcffac5abe59e",
+      "statement_preview": "theorem erdos_40 : {g : ℕ → ℝ | Tendsto g atTop atTop ∧ Erdos40For g} = erdos_40.answer",
+      "fidelity_gate_f1": "PASS"
+    }
+  ]
+}

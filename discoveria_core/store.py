@@ -35,8 +35,20 @@ from .edges import (
     is_f2_statement_fidelity,
     is_resolved_claim,
 )
-from .merkle import mth
+from .merkle import merkle_path, mth
 from .schemas import SchemaRegistry, get_registry
+from .t2_prospective import (
+    T2_ALLOWED_STREAMS,
+    T2_STREAM_DOMAINS,
+    build_t2_commitment,
+    ebh_reject,
+    parse_exact_rational,
+    parse_utc_iso,
+    validate_flusight_rows,
+    validate_pretruth_object,
+    validate_wwpdb_prediction_bundle,
+    verify_t2_commitment,
+)
 from .xor8 import build_xor8, coarse_key, exact_key, serialize_xor8, tag64
 
 HEX64_RE = re.compile(r"^[0-9a-f]{64}\Z")
@@ -145,6 +157,63 @@ CREATE TABLE IF NOT EXISTS ops_audit_log (
   new_state TEXT,
   reason TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS t2_epochs (
+  epoch_id TEXT PRIMARY KEY,
+  stream_id TEXT NOT NULL,
+  domain TEXT NOT NULL,
+  manifest_uri TEXT NOT NULL,
+  manifest_sha256 TEXT NOT NULL,
+  commit_lock_utc TEXT NOT NULL,
+  reveal_deadline_utc TEXT NOT NULL,
+  truth_not_before_utc TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('open','locked','revealed','aborted')),
+  aborted_targets_json BLOB NOT NULL,
+  metadata_json BLOB NOT NULL,
+  created_at TEXT NOT NULL
+) WITHOUT ROWID;
+
+CREATE TABLE IF NOT EXISTS t2_commitments (
+  submission_id TEXT PRIMARY KEY,
+  epoch_id TEXT NOT NULL,
+  stream_id TEXT NOT NULL,
+  agent_id TEXT NOT NULL,
+  hypothesis_id TEXT NOT NULL,
+  commitment_hex TEXT NOT NULL UNIQUE,
+  received_at_utc TEXT NOT NULL,
+  server_sig TEXT,
+  status TEXT NOT NULL CHECK (status IN ('escrowed','revealed','missing_reveal','invalidated')),
+  escrow_payload_json BLOB,
+  escrow_salt_hex TEXT,
+  merkle_batch_id TEXT,
+  UNIQUE(epoch_id, hypothesis_id)
+) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS t2_commit_epoch ON t2_commitments(epoch_id, received_at_utc);
+
+CREATE TABLE IF NOT EXISTS t2_merkle_batches (
+  batch_id TEXT PRIMARY KEY,
+  epoch_id TEXT NOT NULL,
+  root_hex TEXT NOT NULL,
+  leaf_count INTEGER NOT NULL,
+  leaf_ids_json BLOB NOT NULL,
+  created_at TEXT NOT NULL
+) WITHOUT ROWID;
+
+CREATE TABLE IF NOT EXISTS t2_assessments (
+  assessment_id TEXT PRIMARY KEY,
+  submission_id TEXT NOT NULL,
+  epoch_id TEXT NOT NULL,
+  hypothesis_id TEXT NOT NULL,
+  truth_stage TEXT NOT NULL CHECK (truth_stage IN ('provisional','final')),
+  truth_sha256 TEXT NOT NULL,
+  truth_observed_utc TEXT NOT NULL,
+  predictive_skill_json BLOB NOT NULL,
+  confirmatory_status TEXT NOT NULL,
+  e_value_str TEXT NOT NULL,
+  reproduction_audit_json BLOB,
+  created_at TEXT NOT NULL
+) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS t2_assess_epoch ON t2_assessments(epoch_id, hypothesis_id);
 """
 
 SOFT_TTL = 120
@@ -1334,3 +1403,593 @@ class DiscoverIAStore:
 
     def release_lease(self, lease_id: str, holder: str | None = None) -> tuple[int, dict[str, Any]]:
         return lease_release(self.db, lease_id, holder=holder)
+
+    # ---- Pilotes prospectifs aveugles Tier T2 (DR3-05) ----
+    def register_t2_epoch(
+        self,
+        *,
+        epoch_id: str,
+        stream_id: str,
+        manifest_uri: str,
+        manifest_sha256: str,
+        commit_lock_utc: str,
+        reveal_deadline_utc: str,
+        truth_not_before_utc: str,
+        metadata: dict[str, Any] | None = None,
+    ) -> tuple[int, dict[str, Any]]:
+        if not isinstance(epoch_id, str) or not epoch_id.strip():
+            return 422, {"code": "R-T2-INVALID-PAYLOAD", "detail": "epoch_id required"}
+        if stream_id not in T2_ALLOWED_STREAMS:
+            return 403, {"code": "R-FAMILLE", "detail": f"unsupported stream_id: {stream_id}"}
+        try:
+            lock_dt = parse_utc_iso(commit_lock_utc)
+            rev_dt = parse_utc_iso(reveal_deadline_utc)
+            truth_dt = parse_utc_iso(truth_not_before_utc)
+        except ValueError as exc:
+            return 422, {"code": "R-T2-INVALID-TIMESTAMP", "detail": str(exc)}
+        if not (lock_dt <= rev_dt <= truth_dt):
+            return (
+                422,
+                {
+                    "code": "R-T2-FILTRATION-VIOLATION",
+                    "detail": "commit_lock_utc <= reveal_deadline_utc <= truth_not_before_utc required",
+                },
+            )
+        domain = T2_STREAM_DOMAINS[stream_id]
+        now = utc_now_iso()
+        meta_bytes = json.dumps(metadata or {}, ensure_ascii=False).encode("utf-8")
+        db = self.db
+        _begin_immediate(db)
+        try:
+            exists = db.execute("SELECT 1 FROM t2_epochs WHERE epoch_id=?", (epoch_id,)).fetchone()
+            if exists:
+                db.execute("ROLLBACK")
+                return 409, {"code": "R-T2-EPOCH-EXISTS", "detail": f"epoch {epoch_id} already registered"}
+            db.execute(
+                "INSERT INTO t2_epochs (epoch_id, stream_id, domain, manifest_uri, manifest_sha256, "
+                "commit_lock_utc, reveal_deadline_utc, truth_not_before_utc, status, "
+                "aborted_targets_json, metadata_json, created_at) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                (
+                    epoch_id,
+                    stream_id,
+                    domain,
+                    manifest_uri,
+                    manifest_sha256,
+                    commit_lock_utc,
+                    reveal_deadline_utc,
+                    truth_not_before_utc,
+                    "open",
+                    b"[]",
+                    meta_bytes,
+                    now,
+                ),
+            )
+            db.execute("COMMIT")
+        except Exception:
+            db.execute("ROLLBACK")
+            raise
+        return 201, self.get_t2_epoch(epoch_id) or {"epoch_id": epoch_id, "status": "open"}
+
+    def get_t2_epoch(self, epoch_id: str) -> dict[str, Any] | None:
+        row = self.db.execute(
+            "SELECT epoch_id, stream_id, domain, manifest_uri, manifest_sha256, "
+            "commit_lock_utc, reveal_deadline_utc, truth_not_before_utc, status, "
+            "aborted_targets_json, metadata_json, created_at "
+            "FROM t2_epochs WHERE epoch_id=?",
+            (epoch_id,),
+        ).fetchone()
+        if not row:
+            return None
+        commit_count = self.db.execute(
+            "SELECT COUNT(*) FROM t2_commitments WHERE epoch_id=?", (epoch_id,)
+        ).fetchone()[0]
+        return {
+            "epoch_id": row[0],
+            "stream_id": row[1],
+            "domain": row[2],
+            "manifest_uri": row[3],
+            "manifest_sha256": row[4],
+            "commit_lock_utc": row[5],
+            "reveal_deadline_utc": row[6],
+            "truth_not_before_utc": row[7],
+            "status": row[8],
+            "aborted_targets": json.loads(row[9]),
+            "metadata": json.loads(row[10]),
+            "created_at": row[11],
+            "commitments_count": int(commit_count),
+        }
+
+    def list_t2_epochs(self, stream_id: str | None = None) -> list[dict[str, Any]]:
+        if stream_id:
+            rows = self.db.execute(
+                "SELECT epoch_id FROM t2_epochs WHERE stream_id=? ORDER BY created_at DESC",
+                (stream_id,),
+            ).fetchall()
+        else:
+            rows = self.db.execute("SELECT epoch_id FROM t2_epochs ORDER BY created_at DESC").fetchall()
+        out: list[dict[str, Any]] = []
+        for (eid,) in rows:
+            ep = self.get_t2_epoch(eid)
+            if ep is not None:
+                out.append(ep)
+        return out
+
+    def abort_t2_targets(
+        self,
+        epoch_id: str,
+        leaked_targets: list[str],
+        *,
+        reason: str = "LEAKED_PRELOCK",
+    ) -> tuple[int, dict[str, Any]]:
+        """Retire symétriquement des cibles compromises avant verrou pour tous les participants."""
+        ep = self.get_t2_epoch(epoch_id)
+        if ep is None:
+            return 404, {"code": "R-T2-EPOCH-NOT-FOUND", "detail": f"unknown epoch {epoch_id}"}
+        merged = sorted(set(ep["aborted_targets"]) | {str(t).upper() for t in leaked_targets if str(t).strip()})
+        db = self.db
+        _begin_immediate(db)
+        try:
+            db.execute(
+                "UPDATE t2_epochs SET aborted_targets_json=? WHERE epoch_id=?",
+                (json.dumps(merged, ensure_ascii=False).encode("utf-8"), epoch_id),
+            )
+            db.execute(
+                "INSERT INTO ops_audit_log (ts, event, actor, prev_state, new_state, reason) "
+                "VALUES (?,?,?,?,?,?)",
+                (
+                    utc_now_iso(),
+                    "t2_targets_aborted",
+                    "sentinel",
+                    json.dumps(ep["aborted_targets"]),
+                    json.dumps(merged),
+                    reason,
+                ),
+            )
+            db.execute("COMMIT")
+        except Exception:
+            db.execute("ROLLBACK")
+            raise
+        return 200, {"epoch_id": epoch_id, "aborted_targets": merged, "reason": reason}
+
+    def commit_t2_escrow(
+        self,
+        *,
+        epoch_id: str,
+        pretruth_object: dict[str, Any],
+        salt_hex: str,
+        expected_commitment_hex: str | None = None,
+        now_utc: str | None = None,
+    ) -> tuple[int, dict[str, Any]]:
+        """Enregistre un engagement T2 salé et son séquestre immuable avant `commit_lock_utc`."""
+        ep = self.get_t2_epoch(epoch_id)
+        if ep is None:
+            return 404, {"code": "R-T2-EPOCH-NOT-FOUND", "detail": f"unknown epoch {epoch_id}"}
+        if ep["status"] != "open":
+            return 403, {"code": "R-T2-EPOCH-CLOSED", "detail": f"epoch status is {ep['status']}"}
+
+        now_str = now_utc or utc_now_iso()
+        if parse_utc_iso(now_str) >= parse_utc_iso(ep["commit_lock_utc"]):
+            return (
+                403,
+                {
+                    "code": "R-T2-LOCK-PASSED",
+                    "detail": f"commit_lock_utc ({ep['commit_lock_utc']}) already reached",
+                },
+            )
+
+        ok, code, det = validate_pretruth_object(pretruth_object)
+        if not ok:
+            return 422, {"code": code, "detail": det}
+        if pretruth_object["epoch_id"] != epoch_id or pretruth_object["stream_id"] != ep["stream_id"]:
+            return 422, {"code": "R-T2-EPOCH-MISMATCH", "detail": "pretruth epoch_id/stream_id mismatch"}
+        if pretruth_object["target_manifest_sha256"] != ep["manifest_sha256"]:
+            return (
+                422,
+                {
+                    "code": "R-T2-MANIFEST-MISMATCH",
+                    "detail": "target_manifest_sha256 does not match frozen epoch manifest",
+                },
+            )
+        if (
+            parse_utc_iso(pretruth_object["commit_deadline_utc"]) != parse_utc_iso(ep["commit_lock_utc"])
+            or parse_utc_iso(pretruth_object["reveal_deadline_utc"]) != parse_utc_iso(ep["reveal_deadline_utc"])
+            or parse_utc_iso(pretruth_object["truth_not_before_utc"]) != parse_utc_iso(ep["truth_not_before_utc"])
+        ):
+            return (
+                422,
+                {
+                    "code": "R-T2-DEADLINE-MISMATCH",
+                    "detail": "pretruth deadlines must exactly match frozen epoch schedule",
+                },
+            )
+
+        pred_payload = pretruth_object["roe"]["Result"]["prediction_payload"]
+        if ep["stream_id"] == "flusight-2026-27":
+            ref_date = ep["metadata"].get("reference_date")
+            ok_f, code_f, det_f = validate_flusight_rows(
+                pred_payload, expected_reference_date=ref_date
+            )
+            if not ok_f:
+                return 422, {"code": code_f, "detail": det_f}
+        elif ep["stream_id"] == "wwpdb-weekly":
+            elig = ep["metadata"].get("eligible_targets")
+            elig_set = {str(x).upper() for x in elig} if isinstance(elig, list) else None
+            ok_w, code_w, det_w = validate_wwpdb_prediction_bundle(
+                pred_payload, eligible_targets=elig_set
+            )
+            if not ok_w:
+                return 422, {"code": code_w, "detail": det_w}
+
+        if not isinstance(salt_hex, str) or not HEX64_RE.match(salt_hex):
+            return 422, {"code": "R-T2-INVALID-SALT", "detail": "salt_hex must be 64 lowercase hex chars (32 bytes)"}
+        salt_bytes = bytes.fromhex(salt_hex)
+        commitment_hex = build_t2_commitment(pretruth_object, salt_bytes)
+        if expected_commitment_hex is not None and expected_commitment_hex != commitment_hex:
+            return (
+                422,
+                {
+                    "code": "R-T2-COMMITMENT-MISMATCH",
+                    "detail": "provided commitment_hex does not match salted canonical pretruth_object",
+                },
+            )
+
+        sub_id = pretruth_object["submission_id"]
+        escrow_bytes = jcs(pretruth_object).encode("utf-8")
+        server_sig = None
+        if self.registrar_sk is not None:
+            sig_msg = f"DIA-T2-RECEIPT-V1\n{sub_id}\n{epoch_id}\n{commitment_hex}\n{now_str}".encode("utf-8")
+            server_sig = "ed25519:" + self.registrar_sk.sign(sig_msg).hex()
+
+        db = self.db
+        _begin_immediate(db)
+        try:
+            dup = db.execute(
+                "SELECT 1 FROM t2_commitments WHERE submission_id=? OR commitment_hex=?",
+                (sub_id, commitment_hex),
+            ).fetchone()
+            if dup:
+                db.execute("ROLLBACK")
+                return 409, {"code": "R-T2-DUPLICATE-COMMIT", "detail": "submission_id or commitment already exists"}
+            dup_hyp = db.execute(
+                "SELECT 1 FROM t2_commitments WHERE epoch_id=? AND hypothesis_id=?",
+                (epoch_id, pretruth_object["hypothesis_id"]),
+            ).fetchone()
+            if dup_hyp:
+                db.execute("ROLLBACK")
+                return (
+                    409,
+                    {
+                        "code": "R-T2-DUPLICATE-HYPOTHESIS",
+                        "detail": f"hypothesis_id {pretruth_object['hypothesis_id']!r} already committed in epoch {epoch_id}",
+                    },
+                )
+            db.execute(
+                "INSERT INTO t2_commitments (submission_id, epoch_id, stream_id, agent_id, hypothesis_id, "
+                "commitment_hex, received_at_utc, server_sig, status, escrow_payload_json, escrow_salt_hex, "
+                "merkle_batch_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                (
+                    sub_id,
+                    epoch_id,
+                    ep["stream_id"],
+                    pretruth_object["agent_id"],
+                    pretruth_object["hypothesis_id"],
+                    commitment_hex,
+                    now_str,
+                    server_sig,
+                    "escrowed",
+                    escrow_bytes,
+                    salt_hex,
+                    None,
+                ),
+            )
+            db.execute("COMMIT")
+        except Exception:
+            db.execute("ROLLBACK")
+            raise
+
+        # Jamais de sel ni de payload dans le reçu public avant dévoilement.
+        return 201, {
+            "submission_id": sub_id,
+            "epoch_id": epoch_id,
+            "stream_id": ep["stream_id"],
+            "agent_id": pretruth_object["agent_id"],
+            "hypothesis_id": pretruth_object["hypothesis_id"],
+            "commitment_hex": commitment_hex,
+            "received_at_utc": now_str,
+            "server_sig": server_sig,
+            "status": "escrowed",
+        }
+
+    def seal_t2_merkle_batch(self, epoch_id: str) -> tuple[int, dict[str, Any]]:
+        """Scelle tous les engagements T2 non encore ancrés dans un arbre de Merkle RFC 6962."""
+        ep = self.get_t2_epoch(epoch_id)
+        if ep is None:
+            return 404, {"code": "R-T2-EPOCH-NOT-FOUND", "detail": f"unknown epoch {epoch_id}"}
+        db = self.db
+        _begin_immediate(db)
+        try:
+            rows = db.execute(
+                "SELECT submission_id, commitment_hex FROM t2_commitments "
+                "WHERE epoch_id=? AND merkle_batch_id IS NULL "
+                "ORDER BY received_at_utc ASC, submission_id ASC",
+                (epoch_id,),
+            ).fetchall()
+            if not rows:
+                db.execute("ROLLBACK")
+                return 200, {"epoch_id": epoch_id, "batch_id": None, "leaf_count": 0}
+            leaf_ids = [r[0] for r in rows]
+            leaves = [bytes.fromhex(r[1]) for r in rows]
+            root_hex = mth(leaves).hex()
+            now = utc_now_iso()
+            batch_id = "t2mb:" + sha256_hex(f"{epoch_id}:{root_hex}:{len(leaves)}:{now}".encode("utf-8"))[:24]
+            db.execute(
+                "INSERT INTO t2_merkle_batches (batch_id, epoch_id, root_hex, leaf_count, leaf_ids_json, created_at) "
+                "VALUES (?,?,?,?,?,?)",
+                (batch_id, epoch_id, root_hex, len(leaves), json.dumps(leaf_ids).encode("utf-8"), now),
+            )
+            for sid in leaf_ids:
+                db.execute(
+                    "UPDATE t2_commitments SET merkle_batch_id=? WHERE submission_id=?",
+                    (batch_id, sid),
+                )
+            db.execute("COMMIT")
+        except Exception:
+            db.execute("ROLLBACK")
+            raise
+        return 201, {
+            "batch_id": batch_id,
+            "epoch_id": epoch_id,
+            "root_hex": root_hex,
+            "leaf_count": len(leaf_ids),
+            "leaf_ids": leaf_ids,
+            "created_at": now,
+        }
+
+    def get_t2_merkle_proof(self, submission_id: str) -> dict[str, Any] | None:
+        row = self.db.execute(
+            "SELECT epoch_id, commitment_hex, merkle_batch_id FROM t2_commitments WHERE submission_id=?",
+            (submission_id,),
+        ).fetchone()
+        if not row or not row[2]:
+            return None
+        batch = self.db.execute(
+            "SELECT root_hex, leaf_ids_json, created_at FROM t2_merkle_batches WHERE batch_id=?",
+            (row[2],),
+        ).fetchone()
+        if not batch:
+            return None
+        leaf_ids: list[str] = json.loads(batch[1])
+        idx = leaf_ids.index(submission_id)
+        leaves: list[bytes] = []
+        for sid in leaf_ids:
+            chex = self.db.execute(
+                "SELECT commitment_hex FROM t2_commitments WHERE submission_id=?", (sid,)
+            ).fetchone()[0]
+            leaves.append(bytes.fromhex(chex))
+        path = [p.hex() for p in merkle_path(leaves, idx)]
+        return {
+            "submission_id": submission_id,
+            "epoch_id": row[0],
+            "batch_id": row[2],
+            "leaf_hex": row[1],
+            "index": idx,
+            "total": len(leaves),
+            "path": path,
+            "root_hex": batch[0],
+            "created_at": batch[2],
+        }
+
+    def reveal_t2_epoch(self, epoch_id: str, *, now_utc: str | None = None) -> tuple[int, dict[str, Any]]:
+        """Dévoile automatiquement tous les séquestres d'une époque à partir de `reveal_deadline_utc`.
+
+        Tout séquestre absent ou corrompu reste dans le registre avec le statut `missing_reveal`
+        (jamais supprimé : pire score + E=0).
+        """
+        ep = self.get_t2_epoch(epoch_id)
+        if ep is None:
+            return 404, {"code": "R-T2-EPOCH-NOT-FOUND", "detail": f"unknown epoch {epoch_id}"}
+        now_str = now_utc or utc_now_iso()
+        if parse_utc_iso(now_str) < parse_utc_iso(ep["reveal_deadline_utc"]):
+            return (
+                403,
+                {
+                    "code": "R-T2-REVEAL-TOO-EARLY",
+                    "detail": f"reveal_deadline_utc ({ep['reveal_deadline_utc']}) not yet reached",
+                },
+            )
+        db = self.db
+        _begin_immediate(db)
+        revealed_count = 0
+        missing_count = 0
+        try:
+            rows = db.execute(
+                "SELECT submission_id, commitment_hex, escrow_payload_json, escrow_salt_hex, status "
+                "FROM t2_commitments WHERE epoch_id=?",
+                (epoch_id,),
+            ).fetchall()
+            for sid, chex, payload_b, salt_hex, status in rows:
+                if status in ("revealed", "missing_reveal"):
+                    if status == "revealed":
+                        revealed_count += 1
+                    else:
+                        missing_count += 1
+                    continue
+                valid = False
+                if payload_b and salt_hex and HEX64_RE.match(salt_hex):
+                    try:
+                        obj = json.loads(payload_b.decode("utf-8"))
+                        valid = verify_t2_commitment(chex, obj, bytes.fromhex(salt_hex))
+                    except Exception:
+                        valid = False
+                new_status = "revealed" if valid else "missing_reveal"
+                db.execute(
+                    "UPDATE t2_commitments SET status=? WHERE submission_id=?",
+                    (new_status, sid),
+                )
+                if valid:
+                    revealed_count += 1
+                else:
+                    missing_count += 1
+            db.execute("UPDATE t2_epochs SET status='revealed' WHERE epoch_id=?", (epoch_id,))
+            db.execute("COMMIT")
+        except Exception:
+            db.execute("ROLLBACK")
+            raise
+        return 200, {
+            "epoch_id": epoch_id,
+            "status": "revealed",
+            "revealed_count": revealed_count,
+            "missing_reveal_count": missing_count,
+        }
+
+    def get_t2_commitment_public(self, submission_id: str) -> dict[str, Any] | None:
+        """Retourne la vue publique d'un engagement : jamais de payload ni de sel avant dévoilement."""
+        row = self.db.execute(
+            "SELECT submission_id, epoch_id, stream_id, agent_id, hypothesis_id, commitment_hex, "
+            "received_at_utc, server_sig, status, escrow_payload_json, escrow_salt_hex, merkle_batch_id "
+            "FROM t2_commitments WHERE submission_id=?",
+            (submission_id,),
+        ).fetchone()
+        if not row:
+            return None
+        res: dict[str, Any] = {
+            "submission_id": row[0],
+            "epoch_id": row[1],
+            "stream_id": row[2],
+            "agent_id": row[3],
+            "hypothesis_id": row[4],
+            "commitment_hex": row[5],
+            "received_at_utc": row[6],
+            "server_sig": row[7],
+            "status": row[8],
+            "merkle_batch_id": row[11],
+        }
+        if row[8] == "revealed" and row[9] is not None:
+            res["pretruth_object"] = json.loads(row[9].decode("utf-8"))
+            res["salt_hex"] = row[10]
+        return res
+
+    def record_t2_assessment(
+        self,
+        *,
+        submission_id: str,
+        truth_stage: str,
+        truth_sha256: str,
+        truth_observed_utc: str,
+        predictive_skill: dict[str, Any],
+        confirmatory_status: str,
+        e_value: Any,
+        reproduction_audit: dict[str, Any] | None = None,
+    ) -> tuple[int, dict[str, Any]]:
+        """Enregistre un objet Assessment T2 append-only (sans jamais muter l'engagement initial)."""
+        row = self.db.execute(
+            "SELECT epoch_id, hypothesis_id, status FROM t2_commitments WHERE submission_id=?",
+            (submission_id,),
+        ).fetchone()
+        if not row:
+            return 404, {"code": "R-T2-SUBMISSION-NOT-FOUND", "detail": f"unknown submission {submission_id}"}
+        if row[2] not in ("revealed", "missing_reveal"):
+            return 403, {"code": "R-T2-NOT-REVEALED", "detail": "cannot score an unrevealed escrow"}
+        epoch_id, hypothesis_id, cstatus = row
+        ep = self.get_t2_epoch(epoch_id)
+        if ep is None:
+            return 404, {"code": "R-T2-EPOCH-NOT-FOUND", "detail": f"unknown epoch {epoch_id}"}
+        try:
+            obs_dt = parse_utc_iso(truth_observed_utc)
+        except ValueError as exc:
+            return 422, {"code": "R-T2-INVALID-TIMESTAMP", "detail": str(exc)}
+        if obs_dt < parse_utc_iso(ep["truth_not_before_utc"]):
+            return (
+                422,
+                {
+                    "code": "R-T2-FILTRATION-VIOLATION",
+                    "detail": f"truth_observed_utc ({truth_observed_utc}) precedes truth_not_before_utc ({ep['truth_not_before_utc']})",
+                },
+            )
+        # Si missing_reveal, force E = 0 normativement ; rejette tout e_value négatif.
+        try:
+            ef = parse_exact_rational(0 if cstatus == "missing_reveal" else e_value)
+        except (ValueError, TypeError) as exc:
+            return 422, {"code": "R-T2-INVALID-EVALUE", "detail": str(exc)}
+        if ef < 0:
+            return 422, {"code": "R-T2-INVALID-EVALUE", "detail": "e_value must be non-negative"}
+        e_str = str(ef.numerator) if ef.denominator == 1 else f"{ef.numerator}/{ef.denominator}"
+        now = utc_now_iso()
+        aid = "t2a:" + sha256_hex(f"{submission_id}:{truth_stage}:{truth_sha256}:{now}".encode("utf-8"))[:24]
+        db = self.db
+        _begin_immediate(db)
+        try:
+            db.execute(
+                "INSERT INTO t2_assessments (assessment_id, submission_id, epoch_id, hypothesis_id, "
+                "truth_stage, truth_sha256, truth_observed_utc, predictive_skill_json, "
+                "confirmatory_status, e_value_str, reproduction_audit_json, created_at) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                (
+                    aid,
+                    submission_id,
+                    epoch_id,
+                    hypothesis_id,
+                    truth_stage,
+                    truth_sha256,
+                    truth_observed_utc,
+                    json.dumps(predictive_skill, ensure_ascii=False).encode("utf-8"),
+                    confirmatory_status,
+                    e_str,
+                    json.dumps(reproduction_audit, ensure_ascii=False).encode("utf-8")
+                    if reproduction_audit is not None
+                    else None,
+                    now,
+                ),
+            )
+            db.execute("COMMIT")
+        except Exception:
+            db.execute("ROLLBACK")
+            raise
+        return 201, {
+            "assessment_id": aid,
+            "submission_id": submission_id,
+            "epoch_id": epoch_id,
+            "hypothesis_id": hypothesis_id,
+            "truth_stage": truth_stage,
+            "predictive_skill": predictive_skill,
+            "confirmatory_status": confirmatory_status,
+            "e_value": e_str,
+            "reproduction_audit": reproduction_audit,
+            "created_at": now,
+        }
+
+    def run_t2_epoch_ebh(
+        self,
+        epoch_id: str,
+        *,
+        alpha: Any = "1/20",
+        truth_stage: str = "final",
+    ) -> tuple[int, dict[str, Any]]:
+        """Exécute e-BH sur toute la famille enregistrée d'une époque (inclut missing_reveal à E=0)."""
+        ep = self.get_t2_epoch(epoch_id)
+        if ep is None:
+            return 404, {"code": "R-T2-EPOCH-NOT-FOUND", "detail": f"unknown epoch {epoch_id}"}
+        commits = self.db.execute(
+            "SELECT submission_id, hypothesis_id, status FROM t2_commitments "
+            "WHERE epoch_id=? ORDER BY received_at_utc ASC, submission_id ASC",
+            (epoch_id,),
+        ).fetchall()
+        if not commits:
+            return 422, {"code": "R-T2-EMPTY-FAMILY", "detail": "no registered commitments in epoch"}
+        e_map: dict[str, Any] = {}
+        for sid, hid, status in commits:
+            if status == "missing_reveal":
+                e_map[hid] = 0
+                continue
+            arow = self.db.execute(
+                "SELECT e_value_str FROM t2_assessments "
+                "WHERE submission_id=? AND truth_stage=? ORDER BY created_at DESC LIMIT 1",
+                (sid, truth_stage),
+            ).fetchone()
+            # Toute hypothèse engagée mais non notée reste dans la famille à E=0 (zéro cherry-picking).
+            e_map[hid] = arow[0] if arow else 0
+        res = ebh_reject(e_map, alpha=alpha)
+        res["epoch_id"] = epoch_id
+        res["truth_stage"] = truth_stage
+        return 200, res

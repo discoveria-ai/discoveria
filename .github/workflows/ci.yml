@@ -35,17 +35,19 @@ jobs:
       - name: Run public negative test (redefined addition)
         run: python -m discoveria_core.cli negative-test
 
-      - name: Run conformance, backbone, security, and J4 ops/seeds suites
+      - name: Run conformance, backbone, security, J4 ops/seeds, and T2 prospective suites
         run: |
           python tests/test_conformance.py
           python tests/test_backbone.py
           python tests/test_security_j2.py
           python tests/test_j4_ops_and_seeds.py
+          python tests/test_t2_prospective.py
 
       - name: Verify installed CLI entry points
         run: |
           discoveria --help
           discoveria negative-test
+          discoveria t2-self-test
           discoveria-mcp --help
 
   test-cross-repo-parity:
@@ -90,4 +92,5 @@ jobs:
           python tests/test_backbone.py
           python tests/test_security_j2.py
           python tests/test_j4_ops_and_seeds.py
+          python tests/test_t2_prospective.py
           node --test edge/dia-edge/test/dia_edge.test.mjs

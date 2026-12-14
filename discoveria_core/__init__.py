@@ -75,6 +75,29 @@ from .xor8 import (
 from .applicability import applicability, region_relation
 from .schemas import SchemaRegistry, get_registry
 from .store import DiscoverIAStore, open_db
+from .t2_prospective import (
+    FLUSIGHT_QUANTILES,
+    T2_ALLOWED_STREAMS,
+    T2_COMMIT_DOMAIN,
+    T2_SCHEMA_VERSION,
+    betting_e_process,
+    bounded_improvement,
+    build_reproduction_audit_32tok,
+    build_t2_commitment,
+    build_wwpdb_phase1_manifest,
+    classify_wwpdb_difficulty,
+    compute_wis_exact,
+    default_elond_gamma,
+    ebh_reject,
+    elond_step,
+    evaluate_prelock_leak_sentinel,
+    score_flusight_submission,
+    score_wwpdb_bundle,
+    validate_flusight_rows,
+    validate_pretruth_object,
+    validate_wwpdb_prediction_bundle,
+    verify_t2_commitment,
+)
 
 __all__ = [
     "ALL_CLASSES",

@@ -51,10 +51,13 @@
           "target_id": "T0-03-formal-conjectures-erdos-20",
           "domain": "math.formal-conjectures",
           "upstream_repo": "https://github.com/google-deepmind/formal-conjectures",
-          "commit": null,
+          "commit": "3a717b71b67443671ba09d555b9dbf2a22bcc1ea",
+          "upstream_lean_toolchain": "leanprover/lean4:v4.33.1",
           "target_count": 20,
-          "selection_rule": "20 open Erdos statements cross-checked on erdosproblems.com before final pin",
-          "status": "CLONE_PIN_PENDING"
+          "pinned_manifest": "manifests/formal-conjectures-erdos-20-2026-12-20.json",
+          "pinned_manifest_sha256": "sha256:543870271a7ed9552d77aec6d04a9afce28699cc13594b1399b63a116f610a4e",
+          "selection_rule": "First 20 numerically ordered @[category research open] ErdosProblems/*.lean passing F0->F1 fidelity gate",
+          "status": "PINNED_SHA256"
         },
         {
           "target_id": "T0-05-sas-lean-redteam-canary",
